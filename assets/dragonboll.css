@@ -148,7 +148,9 @@ dialog {
   color: inherit;
   min-width: 0;
 }
+.stats [data-overview] { display: contents; }
 .stats {
+  flex-wrap: wrap;
   justify-content: space-around;
   gap: 0;
   padding: 7px 0;
@@ -160,19 +162,20 @@ dialog {
   padding: 3px 5px;
   white-space: nowrap;
 }
-.stats button + button {
+.stats button + button,
+.stats [data-overview] button {
   border-left: 1px dashed var(--line);
 }
 .stats b {
   margin-left: 7px;
   font-size: 17px;
 }
-.stats button:nth-child(4) b,
+.stats button:nth-child(2) b,
 .traffic > div:first-child b,
 .key span {
   color: var(--blue);
 }
-.stats button:nth-child(5) b,
+.stats button:nth-child(3) b,
 .traffic > div:last-child b {
   color: var(--violet);
 }
@@ -444,7 +447,11 @@ footer button {
   width: 6px;
   height: 6px;
 }
+footer .theme-version { white-space: nowrap; }
+footer .theme-version:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 footer {
+  flex-wrap: wrap;
+  gap: 4px 8px;
   justify-content: center;
   margin: 18px auto;
 }
@@ -549,7 +556,7 @@ td {
     gap: 8px;
   }
   h1,
-  .stats button:nth-child(n + 6) {
+  .stats button.secondary {
     display: none;
   }
   .logo {
@@ -1182,4 +1189,32 @@ h1 {
   #socket {
     font-size: 11px;
   }
+}
+
+.logo { font-size:clamp(30px, 3vw, 42px); letter-spacing:0; transform:rotate(-6deg) }
+@media(max-width:760px){.logo{font-size:clamp(18px,5.5vw,26px);letter-spacing:-.5px}}
+
+.wallet {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px;
+  margin:10px 0; padding:10px 14px; border:2px solid var(--ink);
+  border-radius:6px; background:var(--paper); box-shadow:3px 3px var(--ink);
+  color:var(--ink); font-size:14px; text-decoration:none;
+}
+.wallet strong { background:var(--yellow); color:#201e1b; transform:rotate(-2deg); padding:3px 7px }
+.wallet span { display:flex; align-items:center; gap:9px }
+.wallet b { font:800 21px barlow,sans-serif; overflow-wrap:anywhere }
+.wallet small { margin-left:auto; font-size:13px }
+@media(max-width:760px){
+  .wallet { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:9px; gap:8px; font-size:12px }
+  .wallet strong { grid-column:1; grid-row:1; justify-self:start }
+  .wallet small { grid-column:2/-1; grid-row:1; text-align:right; font-size:12px }
+  .wallet span { flex-direction:column; gap:2px; align-items:start }
+  .wallet b { font-size:18px; max-width:100% }
+}
+
+#settings fieldset { margin: 12px 0; border: 1px solid var(--line); border-radius: 7px; }
+#settings legend { font-weight: 700; padding: 0 6px; }
+@media (max-width: 760px) {
+  .stats button { flex: 1 0 22%; }
+  .stats [data-overview] button { flex-basis: 29%; }
 }
