@@ -36,10 +36,10 @@
 2. 在主题商店找到 **DragonBoll**，点「加载版本」，选择对应提交。也可以打开自定义第三方 GitHub 主题输入框，粘贴下面的一整行地址。
 3. 先预览，检查节点、资产和线路，确认后保存。回到站点首页刷新。只想试用时，预览后退出即可。
 
-**推荐固定到 v1.1.0 的构建提交**，方便复现与回滚。
+**推荐固定到 v1.1.1 的构建提交**，方便复现与回滚。
 
 ```text
-https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/2e258a22fa739bfe071a2f1c812526c16976210a
+https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/79361d8023d97666b38c0a5c7dfd70fd6a3ad7e9
 ```
 
 希望地址始终指向构建分支时，可使用下面的链接。分支内容会变化，实际生效时间受缓存影响。
@@ -48,9 +48,11 @@ https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/2e258a22fa739bfe071a2f1c8
 https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/dist
 ```
 
-固定版不会自动升级。更新时重新加载版本并保存新提交。出现问题时换回原地址，或选择内置主题。上一版 [v1.0.0 的固定地址](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/fd3a7e4261a7f2cc630adf7ada1c22b360c61bb2) 也可用于回滚。
+固定版不会自动升级。更新时重新加载版本并保存新提交。出现问题时换回原地址，或选择内置主题。上一版 [v1.1.0 的固定地址](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/2e258a22fa739bfe071a2f1c812526c16976210a) 也可用于回滚。
 
 ## 资产概览
+
+价格默认和备注一起显示。在「设置 → 资产」里勾选「便利贴显示」，价格会移到卡片上方。未填价格不显示便利贴，填 0 显示「免费」。
 
 点顶部金额可看原币明细。统计覆盖当前可见的所有节点，含离线节点，搜索和分组不会改变总额。
 

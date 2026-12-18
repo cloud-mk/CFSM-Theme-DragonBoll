@@ -1224,21 +1224,21 @@ h1 {
   position: relative;
   flex: 0 0 51px;
   align-self: flex-start;
-  margin: -23px 5px 0 auto;
+  margin: -18px 5px 0 auto;
 }
-.detail .price-slot { margin-top: -29px; }
+.detail .price-slot { margin-top: -24px; }
 .price-note {
   position: absolute;
   width: 102px;
-  height: 148px;
+  height: 106px;
   transform-origin: top left;
   transform: rotate(-4deg) scale(.5);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 2px 7px 0;
+  gap: 1px;
+  padding: 10px 2px 0 0;
   color: #231b13;
   white-space: nowrap;
   isolation: isolate;
@@ -1273,20 +1273,18 @@ h1 {
   border-top: 1.7px dashed #ae853c;
   width: 64px;
   text-align: center;
-  padding-top: 6px;
+  padding-top: 2px;
   letter-spacing: 1px;
 }
 .price-note strong { font-size: 27px; }
 @media (max-width: 600px) {
-  .price-slot, .detail .price-slot { margin-top: -20px; }
+  .price-slot, .detail .price-slot { margin-top: -15px; }
 }
 @container (max-width: 360px) {
   .price-slot { flex-basis: 46px; }
   .price-note { transform: rotate(-4deg) scale(.45); }
-  .head:has(.price-slot) { min-height: 57px; }
 }
 @container (max-width: 305px) {
   .price-slot { flex-basis: 42px; margin-right: 3px; }
   .price-note { transform: rotate(-4deg) scale(.41); }
-  .head:has(.price-slot) { min-height: 52px; }
 }

@@ -26,7 +26,7 @@ let group = '全部',
   tab = 0,
   hours = 1;
 const config = { skin: '自动', all: true, connections: false, offline: false,
-  annual: true, monthly: false, remaining: false, exchange: false };
+  annual: true, monthly: false, remaining: false, exchange: false, priceNote: false };
 try {
   Object.assign(config, JSON.parse(localStorage.getItem('dragonboll-preview-1')));
 } catch {}
@@ -114,13 +114,13 @@ function inspectLoss(w, j) {
   tip.style.top = (r.top < tip.offsetHeight + 10 ? r.bottom + 6 : r.top - tip.offsetHeight - 5) + 'px';
 }
 function priceNote(a) {
-  if (a.price == null) return '';
+  if (!config.priceNote || a.price == null) return '';
   const [integer, fraction] = String(a.price).split('.');
   const amount = a.price === 0 ? '<strong>免费</strong>' :
     `<span class="amount"><i>${a.currency}</i>${integer}${fraction ? '<span>.' + fraction + '</span>' : ''}</span>
      <em>/${a.cycleLabel}</em>`;
   return `<div class="price-slot"><aside class="price-note" aria-label="${a.bill}" title="${a.bill}">
-    <svg aria-hidden="true" viewBox="0 0 102 148"><use href="#price-paper"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 102 106"><use href="#price-paper"/></svg>
     ${amount}
   </aside></div>`;
 }
@@ -147,7 +147,7 @@ function card(a, detail = false) {
  <div class="tags">${map(
    a.tags.split(' · ').filter((x) => x && x !== city && x !== a.bill),
    (x) => btn('tag:' + x, x, tag === x),
- )}<small class="${a.left != null && a.left <= 7 ? 'warn' : ''}" title="${a.expiry}">${a.left == null ? '' : (detail ? a.expiry + ' 到期 · ' : '') + a.due}</small></div>
+ )}${!config.priceNote && a.bill ? `<span>${a.bill}</span>` : ''}<small class="${a.left != null && a.left <= 7 ? 'warn' : ''}" title="${a.expiry}">${a.left == null ? '' : (detail ? a.expiry + ' 到期 · ' : '') + a.due}</small></div>
  ${metrics(a, detail)}
  <div class="traffic">${map(
    [
@@ -319,7 +319,7 @@ function settings() {
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
   )}<fieldset><legend>资产</legend>${map(
-    [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率']],
+    [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率'], ['priceNote', '便利贴显示']],
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
   )}</fieldset><p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;
