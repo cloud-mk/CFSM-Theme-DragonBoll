@@ -26,7 +26,7 @@ let group = '全部',
   tab = 0,
   hours = 1;
 const config = { skin: '自动', all: true, connections: false, offline: false,
-  annual: true, monthly: false, remaining: false, exchange: false };
+  annual: true, monthly: false, remaining: false, exchange: false, priceNote: false };
 try {
   Object.assign(config, JSON.parse(localStorage.getItem('dragonboll-preview-1')));
 } catch {}
@@ -113,16 +113,41 @@ function inspectLoss(w, j) {
     'px';
   tip.style.top = (r.top < tip.offsetHeight + 10 ? r.bottom + 6 : r.top - tip.offsetHeight - 5) + 'px';
 }
+function priceNote(a) {
+  if (!config.priceNote || a.price == null) return '';
+  const [integer, fraction] = String(a.price).split('.');
+  const amount = a.price === 0 ? '<strong>免费</strong>' :
+    `<span class="amount"><i>${a.currency}</i>${integer}${fraction ? '<span>.' + fraction + '</span>' : ''}</span>
+     <em>/${a.cycleLabel}</em>`;
+  return `<div class="price-slot"><aside class="price-note" aria-label="${a.bill}" title="${a.bill}">
+    <svg aria-hidden="true" viewBox="0 0 102 106"><use href="#price-paper"/></svg>
+    ${amount}
+  </aside></div>`;
+}
+
+// Only measure new or changed prices, including once after the webfont loads.
+const fitted = new WeakMap();
+function fitPrices(force = false) {
+  const amounts = [...app.querySelectorAll('.amount')].filter(el =>
+    force || fitted.get(el) !== el.textContent);
+  const widths = amounts.map(el => el.offsetWidth);
+  amounts.forEach((el, i) => {
+    el.style.transform = 'scaleX(' + Math.min(1, 84 / widths[i]) + ')';
+    fitted.set(el, el.textContent);
+  });
+}
+document.fonts?.addEventListener('loadingdone', () => fitPrices(true));
+
 function card(a, detail = false) {
   const { i, name, ip, city, sys, cpu, cores, ru, ram, du, disk, su, sw, used, limit, conn, off, hot } = a;
   const p = limit ? (100 * used) / limit : 0,
     full = detail || config.all !== opened.has(i);
   return `<article class="${hot ? 'hot' : off ? 'off' : ''}" data-card="${i}">
- <div class="head"><div><h2><a href="#/server/${i}" title="${name}">${name}</a></h2><div class="sub">${pic(a.region) || ''} ${city} · ${sys} · ${ip.replace('IPv4 · IPv6', '双栈')}</div></div>${sticker(a)}</div>
+ <div class="head"><div><h2><a href="#/server/${i}" title="${name}">${name}</a></h2><div class="sub">${pic(a.region) || ''} ${city} · ${sys} · ${ip.replace('IPv4 · IPv6', '双栈')}</div></div>${priceNote(a)}${sticker(a)}</div>
  <div class="tags">${map(
    a.tags.split(' · ').filter((x) => x && x !== city && x !== a.bill),
    (x) => btn('tag:' + x, x, tag === x),
- )}${a.bill ? `<span>${a.bill}</span>` : ''}<small class="${a.left != null && a.left <= 7 ? 'warn' : ''}" title="${a.expiry}">${a.left == null ? '' : (detail ? a.expiry + ' 到期 · ' : '') + a.due}</small></div>
+ )}${!config.priceNote && a.bill ? `<span>${a.bill}</span>` : ''}<small class="${a.left != null && a.left <= 7 ? 'warn' : ''}" title="${a.expiry}">${a.left == null ? '' : (detail ? a.expiry + ' 到期 · ' : '') + a.due}</small></div>
  ${metrics(a, detail)}
  <div class="traffic">${map(
    [
@@ -137,8 +162,69 @@ function card(a, detail = false) {
  ${feed.allowed('show_three_net_details') ? `<div class="lines">${a.channels.length === 0 ? '暂无启用线路' : full ? map(a.channels, k => route(a, k, true)) : route(a, a.channels.includes(chosen[i]) ? chosen[i] : a.channels[0], false)}</div>` : ''}
  <div class="foot">${off ? '缓存 ' + a.time : '运行 ' + a.days + ' 天'}${detail || !a.channels.length || !feed.allowed('show_three_net_details') ? '' : btn('expand:' + i, full ? '收起线路 −' : '展开线路 +')}<a href="${detail ? '#/' : '#/server/' + i}">${detail ? '返回总览' : '详情 ↗'}</a></div></article>`;
 }
+// Parse off-screen. Replacing the live grid (even with identical HTML) resets
+// WebKit's scroll position. Keep cards keyed by server ID through sort/filter.
+function patchGrid(target, next) {
+  const cards = new Map([...target.children].map(el => [el.dataset.card, el]));
+  let cursor = target.firstElementChild;
+  for (const fresh of [...next.children]) {
+    const id = fresh.dataset.card;
+    const current = cards.get(id);
+    const card = current || fresh;
+    if (current) patchNode(current, fresh);
+    if (card !== cursor) target.insertBefore(card, cursor);
+    cursor = card.nextElementSibling;
+    cards.delete(id);
+  }
+  for (const old of cards.values()) old.remove();
+}
+
+function patchNode(current, next) {
+  if (current.isEqualNode(next)) return;
+  if (current.nodeName !== next.nodeName) {
+    current.replaceWith(next);
+    return;
+  }
+  if (current.nodeType === Node.TEXT_NODE) {
+    if (current.data !== next.data) current.data = next.data;
+    return;
+  }
+  // Preserve local sizing and failed-flag fallback across data updates.
+  for (const attr of [...current.attributes]) {
+    if (attr.name === 'style' && current.classList.contains('amount')) continue;
+    if (attr.name === 'hidden' && current.classList.contains('flag')) continue;
+    if (!next.hasAttribute(attr.name)) current.removeAttribute(attr.name);
+  }
+  for (const attr of next.attributes) {
+    if (current.getAttribute(attr.name) !== attr.value) current.setAttribute(attr.name, attr.value);
+  }
+  if (current.id === 'grid') return patchGrid(current, next);
+  patchChildren(current, next);
+}
+
+function patchChildren(target, next) {
+  const children = [...next.childNodes];
+  children.forEach((child, i) => {
+    const current = target.childNodes[i];
+    if (current) patchNode(current, child);
+    else target.append(child);
+  });
+  while (target.childNodes.length > children.length) target.lastChild.remove();
+}
+
+function updateView(target, markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  if (target.id === 'grid') patchGrid(target, template.content);
+  else patchChildren(target, template.content);
+  fitPrices();
+}
+
 function grid() {
   hideTip();
+  updateView($('#grid'), gridMarkup());
+}
+function gridMarkup() {
   let list = nodes.filter(
     (a) =>
       (group === '全部' || group === a.group || group === a.st.slice(2) || (group === '在线' && !a.off)) &&
@@ -159,7 +245,7 @@ function grid() {
       }[sort] ||
       a.i - b.i,
   );
-  $('#grid').innerHTML = map(list, (a) => card(a)) || `<p>没有匹配的节点。 ${btn('reset', '清空筛选')}</p>`;
+  return map(list, (a) => card(a)) || `<p>没有匹配的节点。 ${btn('reset', '清空筛选')}</p>`;
 }
 function overview() {
   return `<section class="stats">${map(
@@ -174,7 +260,7 @@ function overview() {
       `<button data-do="${j === 0 ? 'group:' + k : 'assets'}" class="${j >= 3 ? 'secondary ' : ''}${group === k ? 'active' : ''}">${k} <b>${v}</b></button>`,
   )}<div id="billing" data-overview>${billing.summary(true)}</div></section>
  <nav class="filter">${map(['全部', ...new Set(nodes.map((a) => a.group).filter((x) => x !== '全部'))], (x) => btn('group:' + x, x + ' ' + nodes.filter((a) => x === '全部' || a.group === x).length, group === x))}${tag ? btn('tag:' + tag, tag + ' ×', true) : ''}<input id="search" placeholder="搜索名称、标签、地区" type="search" aria-label="搜索节点"><select id="sort" aria-label="节点排序">${options(['默认排序', 'CPU ↓', '流量用量 ↓', '到期优先', '节点名称'], sort)}</select>${btn('all', config.all ? '全部收起' : '全部展开')}</nav>
- <div id="grid"></div><div class="key">采样记录 · 最近 12 个丢包点　<span>━ 延迟</span>　<i></i> 正常　<i class="loss"></i> 丢包　<i class="timeout"></i> 超时　— 无数据</div>`;
+ <div id="grid">${gridMarkup()}</div><div class="key">采样记录 · 最近 12 个丢包点　<span>━ 延迟</span>　<i></i> 正常　<i class="loss"></i> 丢包　<i class="timeout"></i> 超时　— 无数据</div>`;
 }
 
 const units = ['ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', '%', '%', '%', 'MB/s', 'MB/s', '', ''];
@@ -216,12 +302,11 @@ function render() {
     asset = location.hash === '#/assets',
     home = !asset && !a;
   const title = a ? a.name : asset ? '资产总览' : '节点总览';
-  document.title = feed.title + ' · ' + title;
-  app.innerHTML = `<header><a class="logo" href="#/">DragonBoll</a>${home ? '<h1>节点总览</h1>' : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${!asset ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`;
-  if (home) $('h1').textContent = feed.title === 'DragonBoll' ? '节点总览' : feed.title;
+  const pageTitle = feed.title + ' · ' + title;
+  if (document.title !== pageTitle) document.title = pageTitle;
+  updateView(app, `<header><a class="logo" href="#/">DragonBoll</a>${home ? `<h1>${feed.title === 'DragonBoll' ? '节点总览' : feed.safe(feed.title)}</h1>` : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${!asset ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`);
   if (home) {
     $('#search').value = query;
-    grid();
   }
 }
 function settings() {
@@ -234,7 +319,7 @@ function settings() {
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
   )}<fieldset><legend>资产</legend>${map(
-    [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率']],
+    [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率'], ['priceNote', '便利贴显示']],
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
   )}</fieldset><p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;

@@ -136,6 +136,7 @@ const feed = (() => {
       days: stamp(s.boot_time) ? Math.max(0, Math.floor((Date.now() - stamp(s.boot_time)) / 86400000)) : '—',
       price,
       bill,
+      cycleLabel: label,
       currency,
       months, cycleDays: months >= 12 ? months / 12 * 365 : months * 30,
       month: price == null ? null : round(price / months),
@@ -377,7 +378,7 @@ const feed = (() => {
     if (stopped || paused) {
       stopped = false;
       paused = false;
-      start();
+      start(false);
       return;
     }
     paused = true;
