@@ -56,12 +56,17 @@ const feed = (() => {
       cpu = round(num(s.cpu)),
       hot = !off && cpu >= 90;
     const load = String(s.load_avg || '').match(/\d+(?:\.\d+)?/g) || [];
-    const price = allowed('show_price') && valid(s.price) ? Math.max(0, +s.price) : null;
-    const [months, label] = Object.hasOwn(cycles, s.billing_cycle) ? cycles[s.billing_cycle] : cycles.month;
+    const rawPrice = String(s.price ?? '').trim().replaceAll(',', '');
+    const price = allowed('show_price') && valid(rawPrice) && (+rawPrice >= 0 || +rawPrice === -1)
+      ? Math.max(0, +rawPrice) : null;
+    const [months, label] = Object.hasOwn(cycles, s.billing_cycle) ? cycles[s.billing_cycle] : cycles.year;
     const currency = safe(s.currency || '¥'),
       bill = price == null ? '' : price ? currency + price + ' / ' + label : '免费';
-    const expiry =
-      allowed('show_expire') && /^\d{4}-\d\d-\d\d/.test(s.expire_date) ? s.expire_date.slice(0, 10) : '—';
+    const rawExpiry = allowed('show_expire') ? String(s.expire_date ?? '').trim() : '';
+    const expiresAt = /^-?\d+$/.test(rawExpiry) ? stamp(rawExpiry) : Date.parse(rawExpiry);
+    const expiry = expiresAt > 0 && expiresAt < 8640000000000000
+      ? (/^\d{4}-\d\d-\d\d/.test(rawExpiry) ? rawExpiry.slice(0, 10) : new Date(expiresAt).toISOString().slice(0, 10))
+      : '—';
     const today = new Date(),
       left =
         expiry === '—'
@@ -81,7 +86,15 @@ const feed = (() => {
         return !valid(v) ? null : round(+v);
       }),
     );
-    while (pings.length > 4 && pings.at(-1).every((v) => v == null)) pings.pop();
+    // Keep the original CFSM indexes even when a middle probe is disabled.
+    const channels = keys.flatMap((key, k) => {
+      const ping = s['ping_' + key], loss = s['loss_' + key];
+      if (ping === false || (ping == null && loss === false)) return [];
+      const samples = active ? [history] : [s.ping, s.loss];
+      const hasData = samples.some(rows => rows?.some(row =>
+        valid(row[key]) || valid(row['ping_' + key]) || valid(row['loss_' + key])));
+      return valid(ping) || valid(loss) || hasData || ping === null ? [k] : [];
+    });
     return {
       i,
       name: safe(s.name || i),
@@ -124,11 +137,12 @@ const feed = (() => {
       price,
       bill,
       currency,
+      months, cycleDays: months >= 12 ? months / 12 * 365 : months * 30,
       month: price == null ? null : round(price / months),
-      expiry,
+      expiry, expiresAt,
       left,
       due: left == null ? '' : left < 0 ? '已过期 ' + -left + ' 天' : '余 ' + left + ' 天',
-      pings,
+      pings, channels,
       source: s,
     };
   }

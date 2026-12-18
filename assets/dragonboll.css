@@ -1183,3 +1183,27 @@ h1 {
     font-size: 11px;
   }
 }
+
+.tribute { margin: 20px auto; text-align:center; font-size:14px }
+.tribute summary { cursor:pointer; font-weight:700 }
+.tribute p { text-align:left; max-width: 52em; margin:10px auto; line-height:1.7 }
+.logo { font-size:clamp(30px, 3vw, 42px); letter-spacing:0; transform:rotate(-6deg) }
+@media(max-width:760px){.logo{font-size:clamp(18px,5.5vw,26px);letter-spacing:-.5px}}
+
+.wallet {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px;
+  margin:10px 0; padding:10px 14px; border:2px solid var(--ink);
+  border-radius:6px; background:var(--paper); box-shadow:3px 3px var(--ink);
+  color:var(--ink); font-size:14px; text-decoration:none;
+}
+.wallet strong { background:var(--yellow); color:#201e1b; transform:rotate(-2deg); padding:3px 7px }
+.wallet span { display:flex; align-items:center; gap:9px }
+.wallet b { font:800 21px barlow,sans-serif; overflow-wrap:anywhere }
+.wallet small { margin-left:auto; font-size:13px }
+@media(max-width:760px){
+  .wallet { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:9px; gap:8px; font-size:12px }
+  .wallet strong { grid-column:1; grid-row:1; justify-self:start }
+  .wallet small { grid-column:2/-1; grid-row:1; text-align:right; font-size:12px }
+  .wallet span { flex-direction:column; gap:2px; align-items:start }
+  .wallet b { font-size:18px; max-width:100% }
+}

@@ -87,7 +87,7 @@ function route(a, k, full) {
     data = feed.points(a, k, true).slice(-12);
   const picker = full
     ? `<b title="${name}">${name}</b>`
-    : `<select style="width:${Math.min(5, name.length + 0.3)}em" data-line="${a.i}" aria-label="切换线路">${options(routes.slice(0, a.pings.length), name)}</select>`;
+    : `<select style="width:${Math.min(5, name.length + 0.3)}em" data-line="${a.i}" aria-label="切换线路">${map(a.channels, id => `<option value="${id}" ${id === k ? "selected" : ""}>${routes[id]}</option>`)}</select>`;
   const dots = map(
     data,
     ({ v }, j) => `<i class="${v >= 100 ? 'timeout' : v > 0 ? 'loss' : ''}" data-point="${j}"></i>`,
@@ -133,8 +133,8 @@ function card(a, detail = false) {
  )}</div>
  ${feed.allowed('show_tf') ? `<div class="quota ${p >= 90 ? 'near' : ''}"><div>月流量 <b>${used}${limit ? ' / ' + limit : ''} GB</b> <strong>${limit ? p.toFixed(1) + '%' : '无配额'}</strong></div>${limit ? meter(p) : ''}<div>${a.rule} · 每月 ${a.reset} 日重置 <b>${limit ? '剩余 ' + fmt(limit - used) + ' GB' : '↑ ' + a.mt + '　↓ ' + a.mr + ' GB'}</b></div></div>` : ''}
  ${config.connections || detail ? `<div class="connections">TCP ${conn[0]}　UDP ${conn[1]}　进程 ${conn[2]}　Swap ${sw ? Math.round((su / sw) * 100) + '%' : '关闭'}</div>` : ''}
- ${feed.allowed('show_three_net_details') ? `<div class="lines">${full ? map(a.pings, (_, k) => route(a, k, true)) : route(a, Math.min(chosen[i] || 0, a.pings.length - 1), false)}</div>` : ''}
- <div class="foot">${off ? '缓存 ' + a.time : '运行 ' + a.days + ' 天'}${detail || !feed.allowed('show_three_net_details') ? '' : btn('expand:' + i, full ? '收起线路 −' : '展开线路 +')}<a href="${detail ? '#/' : '#/server/' + i}">${detail ? '返回总览' : '详情 ↗'}</a></div></article>`;
+ ${feed.allowed('show_three_net_details') ? `<div class="lines">${a.channels.length === 0 ? '暂无启用线路' : full ? map(a.channels, k => route(a, k, true)) : route(a, a.channels.includes(chosen[i]) ? chosen[i] : a.channels[0], false)}</div>` : ''}
+ <div class="foot">${off ? '缓存 ' + a.time : '运行 ' + a.days + ' 天'}${detail || !a.channels.length || !feed.allowed('show_three_net_details') ? '' : btn('expand:' + i, full ? '收起线路 −' : '展开线路 +')}<a href="${detail ? '#/' : '#/server/' + i}">${detail ? '返回总览' : '详情 ↗'}</a></div></article>`;
 }
 function grid() {
   hideTip();
@@ -175,15 +175,15 @@ function overview() {
       `<button data-do="${j < 3 ? 'group:' + k : 'assets'}" class="${group === k ? 'active' : ''}">${k} <b>${v}</b></button>`,
   )}</section>
  <nav class="filter">${map(['全部', ...new Set(nodes.map((a) => a.group).filter((x) => x !== '全部'))], (x) => btn('group:' + x, x + ' ' + nodes.filter((a) => x === '全部' || a.group === x).length, group === x))}${tag ? btn('tag:' + tag, tag + ' ×', true) : ''}<input id="search" placeholder="搜索名称、标签、地区" type="search" aria-label="搜索节点"><select id="sort" aria-label="节点排序">${options(['默认排序', 'CPU ↓', '流量用量 ↓', '到期优先', '节点名称'], sort)}</select>${btn('all', config.all ? '全部收起' : '全部展开')}</nav>
- <div id="grid"></div><div class="key">实测采样 · 最近 12 个丢包点　<span>━ 延迟</span>　<i></i> 正常　<i class="loss"></i> 丢包　<i class="timeout"></i> 超时　— 无数据</div>`;
+ <div id="grid"></div><div class="key">采样记录 · 最近 12 个丢包点　<span>━ 延迟</span>　<i></i> 正常　<i class="loss"></i> 丢包　<i class="timeout"></i> 超时　— 无数据</div>`;
 }
 
 const units = ['ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', '%', '%', '%', 'MB/s', 'MB/s', '', ''];
 function detail(a) {
   const labels = ['CPU', '内存', '磁盘', '上行', '下行', 'TCP', 'UDP'];
   return `<div class="detail">${card(a, true)}<div><nav>${btn('tab:0', '资源历史', !tab)}${btn('tab:1', '网络延迟', tab)}<select id="hours" aria-label="时间范围">${options(['1 小时', '6 小时', '12 小时', '24 小时'], hours + ' 小时')}</select></nav>
- ${feed.notice}<div class="charts">${map(tab ? routes.slice(0, a.pings.length) : labels, (label, j) => {
-   const k = tab ? j : j + 8,
+ ${feed.notice}<div class="charts">${map(tab ? a.channels.map(k => routes[k]) : labels, (label, j) => {
+   const k = tab ? a.channels[j] : j + 8,
      data = feed.points(a, k).map((r) => r.v);
    return `<section><b>${label}</b><span>${data.length ? fmt(data.at(-1)) + ' ' + units[k] : ''}</span>${line(a, k, hours)}<small>${feed.clock(null, hours * 60).slice(0, 5)}　—　${feed.clock(null).slice(0, 5)} · ${hours} 小时</small></section>`;
  })}</div></div></div><section class="facts">${map(
@@ -202,7 +202,7 @@ function detail(a) {
  )}</section>`;
 }
 function assets() {
-  return `<section class="facts">费用按原币种显示 · 月费按计费周期折算</section><section class="table"><table><thead><tr>${map(['节点', '续费', '折合月费', '到期', '本月计费', '累计出站', '累计入站'], (k) => `<th>${k}</th>`)}</tr></thead><tbody>${map(nodes, (a) => `<tr><td><a href="#/server/${a.i}">${a.name} ↗</a></td><td>${a.bill}</td><td>${a.price == null ? '—' : a.currency + fmt(a.month)}</td><td>${a.expiry}</td><td>${a.used} GB</td><td>${display(a, 'tx', fmt(a.tx))} GB</td><td>${display(a, 'rx', fmt(a.rx))} GB</td></tr>`)}</tbody></table></section>`;
+  return `<section class="facts">明细保留原币。月均与年化按续费周期折算，含过期节点。剩余价值按到期时刻折算，未设到期日按一个周期计。</section><section class="table"><table><thead><tr>${map(['节点', '续费', '折合月费', '到期', '本月计费', '累计出站', '累计入站'], (k) => `<th>${k}</th>`)}</tr></thead><tbody>${map(nodes, (a) => `<tr><td><a href="#/server/${a.i}">${a.name} ↗</a></td><td>${a.bill}</td><td>${a.price == null ? '—' : a.currency + fmt(a.month)}</td><td>${a.expiry}</td><td>${a.used} GB</td><td>${display(a, 'tx', fmt(a.tx))} GB</td><td>${display(a, 'rx', fmt(a.rx))} GB</td></tr>`)}</tbody></table></section>`;
 }
 function render() {
   if (!feed.status) return;
@@ -218,7 +218,7 @@ function render() {
     home = !asset && !a;
   const title = a ? a.name : asset ? '资产总览' : '节点总览';
   document.title = feed.title + ' · ' + title;
-  app.innerHTML = `<header><a class="logo" href="#/">DragonBoll</a>${home ? '<h1>节点总览</h1>' : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${a ? detail(a) : asset ? assets() : overview()}`;
+  app.innerHTML = `<header><a class="logo" href="#/">DragonBoll</a>${home ? '<h1>节点总览</h1>' : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${a ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`;
   if (home) $('h1').textContent = feed.title === 'DragonBoll' ? '节点总览' : feed.title;
   if (home) {
     $('#search').value = query;
@@ -297,7 +297,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.line != null) {
-    chosen[el.dataset.line] = el.selectedIndex;
+    chosen[el.dataset.line] = Number(el.value);
     grid();
     return;
   }
