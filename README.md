@@ -2,9 +2,9 @@
 
  DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的主题，致敬鸟山明老师的漫画风格，精心设计面板信息的呈现方式。
 
-[快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
+**[在线体验 ↗](https://cfsm-theme-dragonboll.pages.dev/)** · [快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
 
-![浅色节点总览](docs/desktop-light.png)
+[![浅色节点总览](docs/desktop-light.png)](https://cfsm-theme-dragonboll.pages.dev/)
 
 ## 设计理念
 
