@@ -1218,3 +1218,75 @@ h1 {
   .stats button { flex: 1 0 22%; }
   .stats [data-overview] button { flex-basis: 29%; }
 }
+
+/* Reserve a narrow column before the existing server illustration. */
+.price-slot {
+  position: relative;
+  flex: 0 0 51px;
+  align-self: flex-start;
+  margin: -23px 5px 0 auto;
+}
+.detail .price-slot { margin-top: -29px; }
+.price-note {
+  position: absolute;
+  width: 102px;
+  height: 148px;
+  transform-origin: top left;
+  transform: rotate(-4deg) scale(.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 2px 7px 0;
+  color: #231b13;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.price-note svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  filter: drop-shadow(2px 3px 0 #241e18);
+}
+.price-note .amount {
+  display: flex;
+  align-items: baseline;
+  width: max-content;
+  font: 400 33px/1.1 kalam, sans-serif;
+  letter-spacing: -.55px;
+}
+.price-note i {
+  font: 400 25px/1 Arial, sans-serif;
+  transform: scaleX(.84);
+}
+.price-note .amount span {
+  font-size: .5em;
+  letter-spacing: 0;
+  margin-left: 1px;
+}
+.price-note em {
+  font: 600 24px barlow, sans-serif;
+  color: #513810;
+  border-top: 1.7px dashed #ae853c;
+  width: 64px;
+  text-align: center;
+  padding-top: 6px;
+  letter-spacing: 1px;
+}
+.price-note strong { font-size: 27px; }
+@media (max-width: 600px) {
+  .price-slot, .detail .price-slot { margin-top: -20px; }
+}
+@container (max-width: 360px) {
+  .price-slot { flex-basis: 46px; }
+  .price-note { transform: rotate(-4deg) scale(.45); }
+  .head:has(.price-slot) { min-height: 57px; }
+}
+@container (max-width: 305px) {
+  .price-slot { flex-basis: 42px; margin-right: 3px; }
+  .price-note { transform: rotate(-4deg) scale(.41); }
+  .head:has(.price-slot) { min-height: 52px; }
+}
