@@ -25,7 +25,8 @@ let group = '全部',
   chosen = Object.create(null),
   tab = 0,
   hours = 1;
-const config = { skin: '自动', all: true, connections: false, offline: false };
+const config = { skin: '自动', all: true, connections: false, offline: false,
+  annual: true, monthly: false, remaining: false, exchange: false };
 try {
   Object.assign(config, JSON.parse(localStorage.getItem('dragonboll-preview-1')));
 } catch {}
@@ -164,16 +165,14 @@ function overview() {
   return `<section class="stats">${map(
     [
       ['在线', nodes.filter((a) => !a.off).length + ' / ' + nodes.length],
-      ['高负载', nodes.filter((a) => a.hot).length],
-      ['离线', nodes.filter((a) => a.off).length],
       ['上行', '↑ ' + display(null, 'u', sum('u').toFixed(2)) + ' MB/s'],
       ['下行', '↓ ' + display(null, 'v', sum('v').toFixed(2)) + ' MB/s'],
       ['累计出站', fmt(sum('tx')) + ' GB'],
       ['7 天内到期', nodes.filter((a) => a.left != null && a.left >= 0 && a.left <= 7).length + ' 台'],
     ],
     ([k, v], j) =>
-      `<button data-do="${j < 3 ? 'group:' + k : 'assets'}" class="${group === k ? 'active' : ''}">${k} <b>${v}</b></button>`,
-  )}</section>
+      `<button data-do="${j === 0 ? 'group:' + k : 'assets'}" class="${j >= 3 ? 'secondary ' : ''}${group === k ? 'active' : ''}">${k} <b>${v}</b></button>`,
+  )}<div id="billing" data-overview>${billing.summary(true)}</div></section>
  <nav class="filter">${map(['全部', ...new Set(nodes.map((a) => a.group).filter((x) => x !== '全部'))], (x) => btn('group:' + x, x + ' ' + nodes.filter((a) => x === '全部' || a.group === x).length, group === x))}${tag ? btn('tag:' + tag, tag + ' ×', true) : ''}<input id="search" placeholder="搜索名称、标签、地区" type="search" aria-label="搜索节点"><select id="sort" aria-label="节点排序">${options(['默认排序', 'CPU ↓', '流量用量 ↓', '到期优先', '节点名称'], sort)}</select>${btn('all', config.all ? '全部收起' : '全部展开')}</nav>
  <div id="grid"></div><div class="key">采样记录 · 最近 12 个丢包点　<span>━ 延迟</span>　<i></i> 正常　<i class="loss"></i> 丢包　<i class="timeout"></i> 超时　— 无数据</div>`;
 }
@@ -218,7 +217,7 @@ function render() {
     home = !asset && !a;
   const title = a ? a.name : asset ? '资产总览' : '节点总览';
   document.title = feed.title + ' · ' + title;
-  app.innerHTML = `<header><a class="logo" href="#/">DragonBoll</a>${home ? '<h1>节点总览</h1>' : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${a ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`;
+  app.innerHTML = `<header><a class="logo" href="#/">DragonBoll</a>${home ? '<h1>节点总览</h1>' : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${!asset ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`;
   if (home) $('h1').textContent = feed.title === 'DragonBoll' ? '节点总览' : feed.title;
   if (home) {
     $('#search').value = query;
@@ -234,7 +233,11 @@ function settings() {
     ],
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
-  )}<p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;
+  )}<fieldset><legend>资产</legend>${map(
+    [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率']],
+    ([key, label]) =>
+      `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
+  )}</fieldset><p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;
   prefs.showModal();
 }
 function save() {

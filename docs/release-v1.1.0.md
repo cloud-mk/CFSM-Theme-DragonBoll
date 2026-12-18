@@ -1,8 +1,7 @@
-# DragonBoll v1.1.0 · 把注意力留给真正需要看的地方
+# DragonBoll v1.1.0 · 把显示空间和注意力留给有价值的信息
 
-以漫画分镜致敬鸟山明老师。总览用数字显示 CPU，用进度条突出内存、磁盘和月流量。沿波浪线读延迟，按点阵形状辨认丢包，也能收起线路专看一条。
 
-- 恢复 WILD 原稿的 Permanent Marker 字标，改用同源字体文件。
+- 恢复原稿的 Permanent Marker 字标，改用同源字体文件。
 - 新增人民币资产概览、月均和年化费用，显示汇率及未计入项。
 - 隐藏关闭的 BGP 等探测目标，保留已启用的自定义线路。
 
@@ -19,7 +18,7 @@
 **推荐固定到 v1.1.0 的构建提交**，方便复现与回滚。
 
 ```text
-https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/3379ce58fd20f0e132b8a5cabb70fea1b22744db
+https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/2e258a22fa739bfe071a2f1c812526c16976210a
 ```
 
 希望地址始终指向构建分支时，可使用下面的链接。分支内容会变化，实际生效时间受缓存影响。

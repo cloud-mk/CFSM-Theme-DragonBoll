@@ -48,14 +48,16 @@ const billing = (() => {
     } finally {
       busy = false;
       const box = document.querySelector('#billing');
-      if (box) box.innerHTML = summary();
+      if (box) box.innerHTML = summary(box.hasAttribute('data-overview'));
     }
   }
 
-  function summary() {
+  function summary(overview = false) {
     if (!feed.allowed('show_price') || !nodes.length) return '';
     const foreign = nodes.some(a => a.price > 0 && code(a) !== 'CNY');
-    if (foreign) refresh();
+    const showRemaining = feed.allowed('show_expire') && config.remaining;
+    if (overview && !(config.annual || config.monthly || showRemaining || config.exchange)) return '';
+    if (foreign || (overview && config.exchange)) refresh();
     const money = amount => '¥' + amount.toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
     let monthly = 0, remaining = 0, included = 0, missing = 0, unset = 0;
     const now = Date.now();
@@ -79,6 +81,20 @@ const billing = (() => {
     if (foreign && busy) notes.push('获取汇率中');
     if (missing) notes.push(missing + ' 台缺汇率未计入');
     if (unset) notes.push(unset + ' 台未填价');
+    if (overview) {
+      const warning = missing || unset || (foreign && stale());
+      const stat = (label, value, note = '') =>
+        `<button data-do="assets" title="${note || '资产明细'}">${label} <b>${value}</b></button>`;
+      const cost = (label, amount) => stat(label,
+        (busy && missing ? '…' : included ? money(amount) : '—') + (warning && !busy ? ' *' : ''),
+        warning ? notes.filter(n => !n.includes('USD')).join(' · ') || '使用缓存' : '');
+      return [
+        config.annual && cost('年化费用', monthly * 12),
+        config.monthly && cost('月均费用', monthly),
+        showRemaining && cost('剩余价值', remaining),
+        config.exchange && stat('汇率 USD/CNY', rates.CNY ? rates.CNY.toFixed(4) + (stale() ? ' *' : '') : busy ? '…' : '—')
+      ].filter(Boolean).join('');
+    }
     const item = (label,value) => '<span>' + label + '<b>' + (included ? money(value) : '—') + '</b></span>';
     return '<a class="wallet" href="#/assets"><strong>资产概览 ↗</strong>' +
       (feed.allowed('show_expire') ? item('剩余价值', remaining) : '') +
