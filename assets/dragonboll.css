@@ -1067,7 +1067,8 @@ article {
   transform: translate(-50%, -50%);
 }
 .sticker .lamp-a, .sticker .lamp-b { opacity: 0; }
-.sticker[data-lit="0"] rect,
+.sticker[data-lit="0"] .lamp-a,
+.sticker[data-lit="0"] .lamp-b,
 .sticker[data-lit="1"] .lamp-b,
 .sticker[data-lit="2"] .lamp-a { opacity: 1; }
 .logo {

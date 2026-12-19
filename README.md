@@ -26,7 +26,7 @@
 
 | 手机竖屏浅色 | 手机竖屏深色 |
 | --- | --- |
-| [![手机浅色](docs/mobile-light.png)](docs/mobile-light.png) | [![手机深色](docs/mobile-dark.png)](docs/mobile-dark.png) |
+| <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-light.png"><img src="docs/mobile-light.png" width="96" alt="手机浅色，点击查看原图"></a> | <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-dark.png"><img src="docs/mobile-dark.png" width="96" alt="手机深色，点击查看原图"></a> |
 
 ## 安装与更新
 
@@ -39,7 +39,7 @@
 **推荐固定到 v1.1.2 的构建提交**，方便复现与回滚。
 
 ```text
-https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/7c4b75ab8bdcee9d47cf887f0b11d7b0d3269c2b
+https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/4abdffc4a960dad7633ade8e00cc79edc2093a19
 ```
 
 希望地址始终指向构建分支时，可使用下面的链接。分支内容会变化，实际生效时间受缓存影响。
