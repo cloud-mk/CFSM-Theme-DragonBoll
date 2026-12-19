@@ -103,7 +103,7 @@ reducedMotion.addEventListener('change', syncLamps);
 
 function sticker(a) {
   const art = a.off ? '<use href="#rack-off"/>' :
-    '<use href="#rack-on"/><g fill="#302d2c"><rect class="lamp-a" x="680" y="251" width="156" height="43" rx="7" transform="rotate(-4 759 272)"/><rect class="lamp-b" x="655" y="458" width="151" height="42" rx="6" transform="rotate(-5 731 479)"/></g>';
+    '<g transform="translate(-10 10) scale(.685)"><use href="#rack-on"/><g fill="#302d2c"><path class="lamp-a" d="M927 359Q927 349 938 348L1141 331Q1154 330 1154 342L1154 381Q1154 393 1143 394L940 410Q927 410 927 399Z"/><path class="lamp-b" d="M992 639Q992 627 1004 626L1193 608Q1206 607 1206 619L1206 654Q1206 666 1195 667L1005 686Q992 687 992 674Z"/></g></g>';
   return `<span class="sticker" role="img" aria-label="${a.off ? '离线' : '在线'}"${a.off ? '' : ' data-node="' + a.i + '"'}><svg viewBox="0 -40 1000 800" aria-hidden="true">${art}</svg></span>`;
 }
 function capacity(g) {
