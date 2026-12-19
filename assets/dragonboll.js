@@ -37,8 +37,74 @@ const options = (items, pick) =>
 const meter = (p) => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`;
 const display = (a, key, value) => `<span data-live="${key}" data-id="${a?.i ?? -1}">${value}</span>`;
 
+// Assign modes before filtering or sorting. Each visible rack has its own clock.
+const lampModes = new Map();
+const activeLamps = new Map();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const jitter = (lo, hi) => lo + Math.random() * (hi - lo);
+
+// Each pair holds [lit mask (upper 1, lower 2), duration in ms].
+function lampSequence(mode) {
+  const a = Math.random() < .5 ? 1 : 2, b = 3 - a, r = Math.random();
+  const hold = () => jitter(2250, 4300), short = () => jitter(420, 860);
+  const overlap = () => jitter(320, 570), quiet = () => jitter(1100, 2450);
+  if (mode === 1) {
+    if (r < .45) return [[a, hold()+650], [3, short()], [a, quiet()], [0, quiet()]];
+    if (r < .82) return [[a, hold()], [0, quiet()], [a, short()], [3, quiet()]];
+    return [[3, hold()], [b, hold()], [0, quiet()]];
+  }
+  if (mode === 2) {
+    if (r < .47) return [[a, short()], [0, jitter(470,810)], [a, jitter(600,1050)], [3, hold()], [b, quiet()], [0, quiet()]];
+    if (r < .8) return [[3, quiet()], [a, hold()], [3, short()], [0, quiet()]];
+    return [[b, hold()+700], [0, quiet()], [3, short()], [0, quiet()]];
+  }
+  if (r < .5) return [[a, short()], [3, overlap()], [b, hold()+450], [0, quiet()]];
+  if (r < .8) return [[a, hold()], [3, short()], [a, hold()], [0, quiet()]];
+  return [[3, jitter(800,1550)], [0, quiet()], [b, hold()], [3, overlap()], [0, quiet()]];
+}
+
+function stopLamp(el) {
+  clearTimeout(activeLamps.get(el)?.timer);
+  activeLamps.delete(el);
+  el.removeAttribute('data-lit');
+}
+
+function syncLamps() {
+  const stopped = document.hidden || reducedMotion.matches;
+  for (const [el, state] of activeLamps) {
+    if (stopped || !el.isConnected || el.dataset.node !== state.id || lampModes.get(state.id) !== state.mode) stopLamp(el);
+  }
+  if (stopped) return;
+  for (const el of app.querySelectorAll('.sticker[data-node]')) {
+    if (activeLamps.has(el)) continue;
+    const mode = lampModes.get(el.dataset.node);
+    const state = { id: el.dataset.node, mode, queue: [], burst: performance.now() + jitter(5500, 14500) };
+    activeLamps.set(el, state);
+    function advance() {
+      if (!el.isConnected) return stopLamp(el);
+      if (!state.queue.length) {
+        if (mode === 2 && performance.now() >= state.burst) {
+          // Three brief upper-lamp pulses while the lower lamp stays on.
+          for (let n = 0; n < 3; n++) state.queue.push([2, jitter(180,240)], [3, jitter(170,230)]);
+          state.queue.push([2, jitter(2450,4100)]);
+          state.burst = performance.now() + jitter(20000, 36000);
+        } else state.queue = lampSequence(mode);
+      }
+      const [mask, ms] = state.queue.shift();
+      el.dataset.lit = mask;
+      state.timer = setTimeout(advance, ms);
+    }
+    el.dataset.lit = 1 + Math.floor(Math.random() * 3);
+    state.timer = setTimeout(advance, jitter(450,3500));
+  }
+}
+document.addEventListener('visibilitychange', syncLamps);
+reducedMotion.addEventListener('change', syncLamps);
+
 function sticker(a) {
-  return `<span class="sticker" role="img" aria-label="${a.off ? '离线' : '在线'}"></span>`;
+  const art = a.off ? '<use href="#rack-off"/>' :
+    '<use href="#rack-on"/><g fill="#302d2c"><rect class="lamp-a" x="680" y="251" width="156" height="43" rx="7" transform="rotate(-4 759 272)"/><rect class="lamp-b" x="655" y="458" width="151" height="42" rx="6" transform="rotate(-5 731 479)"/></g>';
+  return `<span class="sticker" role="img" aria-label="${a.off ? '离线' : '在线'}"${a.off ? '' : ' data-node="' + a.i + '"'}><svg viewBox="0 -40 1000 800" aria-hidden="true">${art}</svg></span>`;
 }
 function capacity(g) {
   return g > 0 && g < 1 ? Math.round(g * 1024) + 'M' : fmt(g) + 'G';
@@ -120,7 +186,10 @@ function priceNote(a) {
     `<span class="amount"><i>${a.currency}</i>${integer}${fraction ? '<span>.' + fraction + '</span>' : ''}</span>
      <em>/${a.cycleLabel}</em>`;
   return `<div class="price-slot"><aside class="price-note" aria-label="${a.bill}" title="${a.bill}">
-    <svg aria-hidden="true" viewBox="0 0 102 106"><use href="#price-paper"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 102 120">
+      <use class="paper-variant paper-a" href="#paper-a" width="102" height="120"/><use class="paper-variant paper-b" href="#paper-b" width="102" height="120"/><use class="paper-variant paper-c" href="#paper-c" width="102" height="120"/>
+      <use class="paper-variant paper-da" href="#paper-da" width="102" height="120"/><use class="paper-variant paper-db" href="#paper-db" width="102" height="120"/><use class="paper-variant paper-dc" href="#paper-dc" width="102" height="120"/>
+    </svg>
     ${amount}
   </aside></div>`;
 }
@@ -191,6 +260,7 @@ function patchNode(current, next) {
   }
   // Preserve local sizing and failed-flag fallback across data updates.
   for (const attr of [...current.attributes]) {
+    if (attr.name === 'data-lit' && current.classList.contains('sticker')) continue;
     if (attr.name === 'style' && current.classList.contains('amount')) continue;
     if (attr.name === 'hidden' && current.classList.contains('flag')) continue;
     if (!next.hasAttribute(attr.name)) current.removeAttribute(attr.name);
@@ -218,6 +288,7 @@ function updateView(target, markup) {
   if (target.id === 'grid') patchGrid(target, template.content);
   else patchChildren(target, template.content);
   fitPrices();
+  syncLamps();
 }
 
 function grid() {
@@ -291,6 +362,10 @@ function assets() {
 }
 function render() {
   if (!feed.status) return;
+  if (!location.hash.startsWith('#/server/')) lampModes.clear();
+  nodes.forEach((a, i) => {
+    if (!lampModes.has(a.i)) lampModes.set(a.i, i % 3 + 1);
+  });
   hideTip();
   document.documentElement.dataset.skin =
     config.skin === '自动'

@@ -1,34 +1,151 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apiBase" content=""><title>DragonBoll · 节点总览</title>
-<link rel="stylesheet" href="./assets/fonts.css?v=1.1.1"><link rel="stylesheet" href="./assets/dragonboll.css?v=1.1.1"></head>
+<link rel="stylesheet" href="./assets/fonts.css?v=1.1.2"><link rel="stylesheet" href="./assets/dragonboll.css?v=1.1.2"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="price-paper" viewBox="0 0 102 106">
-    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99 83 Q94 96 79 104 L2 102 Q4 53 2 2Z"/>
+  <defs>
+    <image id="rack-pair" width="2021" height="778" href="./assets/server.webp"/>
+    <clipPath id="aliveClip"><path d="M86 348V182Q86 149 113 147L795 86Q814 84 834 94L948 175Q960 184 958 234L958 367Q956 381 937 384L943 409V579L969 593L937 620L192 668L14 594L40 545L43 379Q44 358 84 355Z"/></clipPath>
+    <clipPath id="deadClip"><path d="M987 369V201Q987 183 1008 168L1067 101L1849 119Q1874 118 1872 148V333L1867 338L1949 378V560L1981 582L1945 623L1910 628Q1884 707 1587 747L1522 716L1526 635L1196 673L1005 579L1028 562L1026 417L1035 396L1000 389Z"/></clipPath>
+    <g id="rack-on" clip-path="url(#aliveClip)"><use href="#rack-pair"/></g>
+    <g id="rack-off" transform="translate(-982 0)" clip-path="url(#deadClip)"><use href="#rack-pair"/></g>
+  </defs>
+  <symbol id="paper-a" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 93.552 Q94 106.552 79 114.552 L2 112.552 Q2.72 89.425 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
     <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
     <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
     <defs>
-    <filter id="fibres">
+    <filter id="fibres-a">
     <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
     <feColorMatrix type="saturate" values="0"/>
     </filter>
-    <radialGradient id="wash" cx=".2" cy=".95" r=".86">
+    <radialGradient id="wash-a" cx=".2" cy=".95" r=".86">
     <stop stop-color="#d89a2a" stop-opacity=".3"/>
     <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
     <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
     </radialGradient>
     </defs>
-    <path d="M3.4 71 Q10 69 14 77 C19 83 23 78 27 88 S38 94 43 102 L3.2 101Z" fill="url(#wash)"/>
-    <path d="M4 71 Q10 69 14 77 C19 83 23 78 27 88 S38 94 43 102" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M3.4 81.552 Q10 79.552 14 87.552 C19 93.552 23 88.552 27 98.552 S38 104.552 43 112.552 L3.2 111.552Z" fill="url(#wash-a)"/>
+    <path d="M4 81.552 Q10 79.552 14 87.552 C19 93.552 23 88.552 27 98.552 S38 104.552 43 112.552" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
     <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
-    <rect x="12" y="11" width="78" height="83" filter="url(#fibres)" opacity=".24" style="mix-blend-mode:multiply"/>
-    <path d="M78 104Q83 95 80 83Q91 86 99 83Q94 97 78 104Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M84 88l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+    <rect x="12" y="11" width="78" height="93.552" filter="url(#fibres-a)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 114.552Q83 105.552 80 93.552Q91 96.552 99 93.552Q94 107.552 78 114.552Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 98.552l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="paper-b" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 94.725 Q94 107.725 79 115.725 L2 113.725 Q2.72 89.988 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
+    <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
+    <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
+    <defs>
+    <filter id="fibres-b">
+    <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
+    <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="wash-b" cx=".2" cy=".95" r=".86">
+    <stop stop-color="#d89a2a" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
+    </radialGradient>
+    </defs>
+    <path d="M3.4 82.725 Q10 80.725 14 88.725 C19 94.725 23 89.725 27 99.725 S38 105.725 43 113.725 L3.2 112.725Z" fill="url(#wash-b)"/>
+    <path d="M4 82.725 Q10 80.725 14 88.725 C19 94.725 23 89.725 27 99.725 S38 105.725 43 113.725" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
+    <rect x="12" y="11" width="78" height="94.725" filter="url(#fibres-b)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 115.725Q83 106.725 80 94.725Q91 97.725 99 94.725Q94 108.725 78 115.725Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 99.725l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="paper-c" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 95.867 Q94 108.867 79 116.867 L2 114.867 Q2.72 90.5362 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
+    <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
+    <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
+    <defs>
+    <filter id="fibres-c">
+    <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
+    <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="wash-c" cx=".2" cy=".95" r=".86">
+    <stop stop-color="#d89a2a" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
+    </radialGradient>
+    </defs>
+    <path d="M3.4 83.867 Q10 81.867 14 89.867 C19 95.867 23 90.867 27 100.867 S38 106.867 43 114.867 L3.2 113.867Z" fill="url(#wash-c)"/>
+    <path d="M4 83.867 Q10 81.867 14 89.867 C19 95.867 23 90.867 27 100.867 S38 106.867 43 114.867" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
+    <rect x="12" y="11" width="78" height="95.867" filter="url(#fibres-c)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 116.867Q83 107.867 80 95.867Q91 98.867 99 95.867Q94 109.867 78 116.867Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 100.867l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="paper-da" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 93.936 Q94 106.936 79 114.936 L2 112.936 Q2.72 89.6093 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
+    <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
+    <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
+    <defs>
+    <filter id="fibres-da">
+    <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
+    <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="wash-da" cx=".2" cy=".95" r=".86">
+    <stop stop-color="#d89a2a" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
+    </radialGradient>
+    </defs>
+    <path d="M3.4 81.936 Q10 79.936 14 87.936 C19 93.936 23 88.936 27 98.936 S38 104.936 43 112.936 L3.2 111.936Z" fill="url(#wash-da)"/>
+    <path d="M4 81.936 Q10 79.936 14 87.936 C19 93.936 23 88.936 27 98.936 S38 104.936 43 112.936" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
+    <rect x="12" y="11" width="78" height="93.936" filter="url(#fibres-da)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 114.936Q83 105.936 80 93.936Q91 96.936 99 93.936Q94 107.936 78 114.936Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 98.936l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="paper-db" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 95.15 Q94 108.15 79 116.15 L2 114.15 Q2.72 90.192 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
+    <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
+    <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
+    <defs>
+    <filter id="fibres-db">
+    <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
+    <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="wash-db" cx=".2" cy=".95" r=".86">
+    <stop stop-color="#d89a2a" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
+    </radialGradient>
+    </defs>
+    <path d="M3.4 83.15 Q10 81.15 14 89.15 C19 95.15 23 90.15 27 100.15 S38 106.15 43 114.15 L3.2 113.15Z" fill="url(#wash-db)"/>
+    <path d="M4 83.15 Q10 81.15 14 89.15 C19 95.15 23 90.15 27 100.15 S38 106.15 43 114.15" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
+    <rect x="12" y="11" width="78" height="95.15" filter="url(#fibres-db)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 116.15Q83 107.15 80 95.15Q91 98.15 99 95.15Q94 109.15 78 116.15Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 100.15l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="paper-dc" viewBox="0 0 102 120">
+    <path fill="#ffe783" stroke="#211c14" stroke-width="2.2" stroke-linejoin="round" d="M2 2 Q43 3 100 1.5 L99.24 63 L99 96.336 Q94 109.336 79 117.336 L2 115.336 Q2.72 90.7613 2.9216 66.4608 Q3.28 34.64 2 2Z"/>
+    <path fill="#ffcf44" d="M3.4 3.2 Q45 4.4 98.6 2.7 L98.6 16 Q44 18 3.7 16Z" opacity=".76"/>
+    <path fill="#fff1ac" d="M4 17L98 17 98 19 4 19Z"/>
+    <defs>
+    <filter id="fibres-dc">
+    <feTurbulence type="fractalNoise" baseFrequency=".49 .65" numOctaves="3" seed="8"/>
+    <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="wash-dc" cx=".2" cy=".95" r=".86">
+    <stop stop-color="#d89a2a" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="#e7a339" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#be791b" stop-opacity=".23"/>
+    </radialGradient>
+    </defs>
+    <path d="M3.4 84.336 Q10 82.336 14 90.336 C19 96.336 23 91.336 27 101.336 S38 107.336 43 115.336 L3.2 114.336Z" fill="url(#wash-dc)"/>
+    <path d="M4 84.336 Q10 82.336 14 90.336 C19 96.336 23 91.336 27 101.336 S38 107.336 43 115.336" fill="none" stroke="#ad741e" opacity=".18" stroke-width="1.1"/>
+    <path d="M98 18L98 43Q96 35 88 33T76 25L73 18Z" fill="#db9921" opacity=".12"/>
+    <rect x="12" y="11" width="78" height="96.336" filter="url(#fibres-dc)" opacity=".24" style="mix-blend-mode:multiply"/>
+    <path d="M78 117.336Q83 108.336 80 96.336Q91 99.336 99 96.336Q94 110.336 78 117.336Z" fill="#ffbf3c" stroke="#241c13" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M84 101.336l1 5m3-5 1 2" stroke="#8f5521" stroke-width="1.5"/>
   </symbol>
 </svg>
 <main id="app"></main>
-<footer><a href="https://github.com/huilang-me/CF-Server-Monitor/" target="_blank" rel="noopener">Powered by CF-Server-Monitor</a> <span aria-hidden="true">·</span> <a class="theme-version" href="https://github.com/cloud-mk/CFSM-Theme-DragonBoll/releases/tag/v1.1.1" target="_blank" rel="noopener noreferrer">DragonBoll v1.1.1</a> <button data-do="license">素材授权</button></footer>
+<footer><a href="https://github.com/huilang-me/CF-Server-Monitor/" target="_blank" rel="noopener">Powered by CF-Server-Monitor</a> <span aria-hidden="true">·</span> <a class="theme-version" href="https://github.com/cloud-mk/CFSM-Theme-DragonBoll/releases/tag/v1.1.2" target="_blank" rel="noopener noreferrer">DragonBoll v1.1.2</a> <button data-do="license">素材授权</button></footer>
 <dialog id="license"><form method="dialog"><button>关闭 ×</button></form><details><summary>barlow</summary><pre>Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraLight.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraLightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Light.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-LightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Regular.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Italic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Medium.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-MediumItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-SemiBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-SemiBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Bold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-BoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Black.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-BlackItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -695,5 +812,5 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details></dialog>
 <dialog id="settings"></dialog><div id="tip" hidden></div>
-<script src="./assets/feed.js?v=1.1.1"></script><script src="./assets/billing.js?v=1.1.1"></script><script src="./assets/dragonboll.js?v=1.1.1"></script></body></html>
+<script src="./assets/feed.js?v=1.1.2"></script><script src="./assets/billing.js?v=1.1.2"></script><script src="./assets/dragonboll.js?v=1.1.2"></script></body></html>
 
