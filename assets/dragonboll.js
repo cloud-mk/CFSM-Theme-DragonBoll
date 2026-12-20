@@ -25,11 +25,12 @@ let group = '全部',
   chosen = Object.create(null),
   tab = 0,
   hours = 1;
-const config = { skin: '自动', all: true, connections: false, offline: false,
+const config = { devices: machines.choices(), skin: '自动', all: true, connections: false, offline: false,
   annual: true, monthly: false, remaining: false, exchange: false, priceNote: false };
 try {
   Object.assign(config, JSON.parse(localStorage.getItem('dragonboll-preview-1')));
 } catch {}
+config.devices = machines.choices(config.devices);
 const btn = (action, title, active = false) =>
   `<button data-do="${action}" class="${active ? 'active' : ''}">${title}</button>`;
 const options = (items, pick) =>
@@ -102,6 +103,7 @@ document.addEventListener('visibilitychange', syncLamps);
 reducedMotion.addEventListener('change', syncLamps);
 
 function sticker(a) {
+  if (config.devices.length) return machines.slot(a, config.devices, a.position);
   const art = a.off ? '<use href="#rack-off"/>' :
     '<g transform="translate(-10 10) scale(.685)"><use href="#rack-on"/><g fill="#302d2c"><path class="lamp-a" d="M927 359Q927 349 938 348L1141 331Q1154 330 1154 342L1154 381Q1154 393 1143 394L940 410Q927 410 927 399Z"/><path class="lamp-b" d="M992 639Q992 627 1004 626L1193 608Q1206 607 1206 619L1206 654Q1206 666 1195 667L1005 686Q992 687 992 674Z"/></g></g>';
   return `<span class="sticker" role="img" aria-label="${a.off ? '离线' : '在线'}"${a.off ? '' : ' data-node="' + a.i + '"'}><svg viewBox="0 -40 1000 800" aria-hidden="true">${art}</svg></span>`;
@@ -258,6 +260,9 @@ function patchNode(current, next) {
     if (current.data !== next.data) current.data = next.data;
     return;
   }
+  // Machine SVG children and their animated attributes are managed by machines.sync.
+  if (current.hasAttribute('data-machine') && next.hasAttribute('data-machine') &&
+      ['machine','variant','power','position','id'].every(k=>current.dataset[k]===next.dataset[k])) return;
   // Preserve local sizing and failed-flag fallback across data updates.
   for (const attr of [...current.attributes]) {
     if (attr.name === 'data-lit' && current.classList.contains('sticker')) continue;
@@ -288,6 +293,7 @@ function updateView(target, markup) {
   if (target.id === 'grid') patchGrid(target, template.content);
   else patchChildren(target, template.content);
   fitPrices();
+  machines.sync(app);
   syncLamps();
 }
 
@@ -314,7 +320,7 @@ function gridMarkup() {
         到期优先: (a.left ?? Infinity) - (b.left ?? Infinity),
         节点名称: a.name.localeCompare(b.name),
       }[sort] ||
-      a.i - b.i,
+      a.position - b.position,
   );
   return map(list, (a) => card(a)) || `<p>没有匹配的节点。 ${btn('reset', '清空筛选')}</p>`;
 }
@@ -336,26 +342,7 @@ function overview() {
 
 const units = ['ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', 'ms', '%', '%', '%', 'MB/s', 'MB/s', '', ''];
 function detail(a) {
-  const labels = ['CPU', '内存', '磁盘', '上行', '下行', 'TCP', 'UDP'];
-  return `<div class="detail">${card(a, true)}<div><nav>${btn('tab:0', '资源历史', !tab)}${btn('tab:1', '网络延迟', tab)}<select id="hours" aria-label="时间范围">${options(['1 小时', '6 小时', '12 小时', '24 小时'], hours + ' 小时')}</select></nav>
- ${feed.notice}<div class="charts">${map(tab ? a.channels.map(k => routes[k]) : labels, (label, j) => {
-   const k = tab ? a.channels[j] : j + 8,
-     data = feed.points(a, k).map((r) => r.v);
-   return `<section><b>${label}</b><span>${data.length ? fmt(data.at(-1)) + ' ' + units[k] : ''}</span>${line(a, k, hours)}<small>${feed.clock(null, hours * 60).slice(0, 5)}　—　${feed.clock(null).slice(0, 5)} · ${hours} 小时</small></section>`;
- })}</div></div></div><section class="facts">${map(
-   [
-     ['系统', a.sys + ' · ' + a.ip],
-     ['处理器', a.cores + ' 核'],
-     ['内存', a.ru + ' / ' + a.ram + ' GB'],
-     ['磁盘', a.du + ' / ' + a.disk + ' GB'],
-     ['Swap', a.su + ' / ' + a.sw + ' GB'],
-     ['负载 1 / 5 / 15 分钟', a.load.join(' / ')],
-     ['本月上行 / 下行', a.mt + ' / ' + a.mr + ' GB'],
-     ['到期日', a.expiry],
-     ['最近更新', a.time],
-   ],
-   ([k, v]) => `<div>${k}　<b>${v}</b></div>`,
- )}</section>`;
+  return historyCharts.view(a);
 }
 function assets() {
   return `<section class="facts">明细保留原币。月均与年化按续费周期折算，含过期节点。剩余价值按到期时刻折算，未设到期日按一个周期计。</section><section class="table"><table><thead><tr>${map(['节点', '续费', '折合月费', '到期', '本月计费', '累计出站', '累计入站'], (k) => `<th>${k}</th>`)}</tr></thead><tbody>${map(nodes, (a) => `<tr><td><a href="#/server/${a.i}">${a.name} ↗</a></td><td>${a.bill}</td><td>${a.price == null ? '—' : a.currency + fmt(a.month)}</td><td>${a.expiry}</td><td>${a.used} GB</td><td>${display(a, 'tx', fmt(a.tx))} GB</td><td>${display(a, 'rx', fmt(a.rx))} GB</td></tr>`)}</tbody></table></section>`;
@@ -364,7 +351,7 @@ function render() {
   if (!feed.status) return;
   if (!location.hash.startsWith('#/server/')) lampModes.clear();
   nodes.forEach((a, i) => {
-    if (!lampModes.has(a.i)) lampModes.set(a.i, i % 3 + 1);
+    if (!lampModes.has(a.i)) lampModes.set(a.i, a.position % 3 + 1);
   });
   hideTip();
   document.documentElement.dataset.skin =
@@ -380,6 +367,9 @@ function render() {
   const pageTitle = feed.title + ' · ' + title;
   if (document.title !== pageTitle) document.title = pageTitle;
   updateView(app, `<header><a class="logo" href="#/">DragonBoll</a>${home ? `<h1>${feed.title === 'DragonBoll' ? '节点总览' : feed.safe(feed.title)}</h1>` : '<a href="#/">‹ 节点总览</a>'}<small id="socket">${feed.status}</small>${btn('pause', feed.stopped ? '继续连接' : paused ? '▶ 继续' : 'Ⅱ 暂停')}<a href="#/assets">资产</a>${btn('settings', '设置')}</header>${!asset ? "" : `<div id="billing">${billing.summary()}</div>`}${a ? detail(a) : asset ? assets() : overview()}`);
+  if (a) {
+    $('#hours').value=String(hours);
+  }
   if (home) {
     $('#search').value = query;
   }
@@ -393,12 +383,21 @@ function settings() {
     ],
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
-  )}<fieldset><legend>资产</legend>${map(
+  )}<fieldset><legend>主机动画</legend><div class="checks devices">
+   <label><input type="checkbox" id="allMachines">全部</label>
+   ${map(machines.names,(name,i)=>`<label><input type="checkbox" data-model="${i}" ${config.devices.includes(i)?'checked':''}><span class="thumb">${machines.thumbnail(i)}</span>${name}</label>`)}
+   </div></fieldset><fieldset><legend>资产</legend><div class="checks">${map(
     [['annual', '年化费用'], ['monthly', '月均费用'], ['remaining', '剩余价值'], ['exchange', '汇率'], ['priceNote', '便利贴显示']],
     ([key, label]) =>
       `<label>${label}<input type="checkbox" data-key="${key}" ${config[key] ? 'checked' : ''}></label>`,
-  )}</fieldset><p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;
+  )}</div></fieldset><p>设置仅保存在当前浏览器。</p><a href="${feed.base}/admin#/admin">后台登录 ↗</a><p></p>`;
+  reflectModels();
   prefs.showModal();
+}
+function reflectModels() {
+  const all = $('#allMachines'), size = config.devices.length;
+  all.indeterminate = size > 0 && size < machines.names.length;
+  all.checked = size === machines.names.length;
 }
 function save() {
   try {
@@ -441,6 +440,9 @@ document.addEventListener('click', (e) => {
       opened.clear();
       save();
       break;
+    case 'curve':
+      historyCharts.toggle(+id);
+      break;
     case 'tab':
       tab = +id;
       break;
@@ -470,8 +472,12 @@ document.addEventListener('change', (e) => {
     return;
   }
   if (el.id === 'hours') {
-    hours = parseInt(el.value);
-    return feed.start();
+    return feed.changeHours(+el.value);
+  } else if (el.id === 'allMachines' || el.hasAttribute('data-model')) {
+    const boxes = [...prefs.querySelectorAll('[data-model]')];
+    if (el.id === 'allMachines') boxes.forEach(box=>box.checked=el.checked);
+    config.devices = boxes.filter(box=>box.checked).map(box=>+box.dataset.model);
+    reflectModels();
   } else if (el.id === 'skin') config.skin = el.value;
   else if (el.dataset.key) {
     config[el.dataset.key] = el.checked;
@@ -482,6 +488,7 @@ document.addEventListener('change', (e) => {
 });
 
 function hideTip() {
+  historyCharts.clear();
   document.querySelector('.dots .selected')?.classList.remove('selected');
   tip.hidden = true;
   document
@@ -518,6 +525,12 @@ function inspect(w, j, fraction) {
   tip.style.top = Math.max(3, r.top - tip.offsetHeight - 5) + 'px';
 }
 function pointer(e) {
+  const plot=e.target.closest('.graph');
+  if(plot){
+    const r=plot.getBoundingClientRect();
+    historyCharts.inspect(plot,(e.clientX-r.left)/r.width);
+    return;
+  }
   const dots = e.target.closest('.dots[data-node]');
   if (dots) {
     const r = dots.getBoundingClientRect();
@@ -535,7 +548,7 @@ function pointer(e) {
 document.addEventListener('pointerout', (e) => {
   if (
     e.pointerType === 'mouse' &&
-    e.target.closest('.wave,.dots') &&
+    e.target.closest('.wave,.dots,.graph') &&
     !e.relatedTarget?.closest?.('.wave,.dots')
   )
     hideTip();
@@ -545,6 +558,11 @@ document.addEventListener('pointermove', pointer);
 document.addEventListener('keydown', (e) => {
   const w = e.target.closest('.wave');
   if (e.key === 'Escape') hideTip();
+  const graph=e.target.closest('.graph');
+  if(graph && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    return historyCharts.inspect(graph,null,e.key==='ArrowRight'?1:-1);
+  }
   const dots = e.target.closest('.dots[data-node]');
   if (dots && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     e.preventDefault();
@@ -556,6 +574,8 @@ document.addEventListener('keydown', (e) => {
     inspect(w, +w.getAttribute('aria-valuenow') + (e.key === 'ArrowRight' ? 1 : -1));
   }
 });
+document.addEventListener('focusout',e=>{if(e.target.closest('.graph'))hideTip()});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch' && e.target.closest('.graph'))setTimeout(hideTip,2400)});
 window.addEventListener('scroll', hideTip);
 window.addEventListener('blur', hideTip);
 window.addEventListener('hashchange', () => {
