@@ -49,6 +49,23 @@ const feed = (() => {
     expiry = 0;
   const clock = (a, mins = 0) => new Date((a?.last || Date.now()) - mins * 60000).toTimeString().slice(0, 8);
   const allowed = (k) => sys[k] === undefined || flag(sys[k]);
+  const order = new Map();
+  function rememberOrder(list) {
+    order.clear();
+    list.forEach((s, i) => order.set(String(s.id), i));
+  }
+  const diskFields = ['read_bps','write_bps','read_iops','write_iops','await_ms','util'];
+  function io(row, field) {
+    const value = row?.disk?.[field] ?? row?.['disk_' + field];
+    return valid(value) && +value >= 0 ? +value : null;
+  }
+  function gpus(row) {
+    let data = row?.gpu_info;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch { return []; }
+    }
+    return Array.isArray(data) ? data.filter(g => g && typeof g === 'object').slice(0, 16) : [];
+  }
   function convert(s) {
     const i = String(s.id),
       last = stamp(s.report_timestamp || s.last_updated || s.timestamp);
@@ -106,6 +123,9 @@ const feed = (() => {
         .join(' · '),
       city: safe(s.region || '—'),
       region: /^[a-z]{2}$/.test(region) ? region : '',
+      position: order.get(i) ?? 0,
+      model: safe(s.cpu_info), arch: safe(s.arch), kernel: safe(s.kernel_version),
+      agent: safe(s.agent_version), boot: stamp(s.boot_time), gpus: gpus(s),
       sys: safe(s.os || '—'),
       ip: [flag(s.ip_v4) && 'IPv4', flag(s.ip_v6) && 'IPv6'].filter(Boolean).join(' · ') || '—',
       last,
@@ -180,7 +200,7 @@ const feed = (() => {
         if (!patch || !ts || ts < stamp(s.report_timestamp || s.last_updated)) continue;
         for (const [k, v] of Object.entries(patch)) {
           if (
-            /^(cpu|cpu_cores|ram_total|ram_used|disk_total|disk_used|swap_total|swap_used|net_(in_speed|out_speed|tx|rx|tx_monthly|rx_monthly)|load_avg|processes|tcp_conn|udp_conn|boot_time|(?:ping|loss)_(?:ct|cu|cm|bd|node_[1-4]))$/.test(
+            /^(cpu|cpu_info|arch|os|kernel_version|agent_version|gpu_info|disk|disk_(?:read_bps|write_bps|read_iops|write_iops|await_ms|util)|cpu_cores|ram_total|ram_used|disk_total|disk_used|swap_total|swap_used|net_(in_speed|out_speed|tx|rx|tx_monthly|rx_monthly)|load_avg|processes|tcp_conn|udp_conn|boot_time|(?:ping|loss)_(?:ct|cu|cm|bd|node_[1-4]))$/.test(
               k,
             )
           )
@@ -277,7 +297,40 @@ const feed = (() => {
       }
     });
   }
+  let rangeRequest, loading = false;
+  async function changeHours(next) {
+    if (!active || ![1,6,12,24,48,96,168].includes(next) ||
+        (next > 24 && !flag(site.authorization))) return;
+    rangeRequest?.abort();
+    const requestId = rangeRequest = new AbortController();
+    const signal = requestId.signal;
+    loading = true;
+    notice = '';
+    render();
+    try {
+      const rows = await request('history/all?id=' + active + '&hours=' + next, {}, signal);
+      if (signal.aborted) return;
+      if (!Array.isArray(rows)) throw Error('历史数据格式错误');
+      hours = next;
+      history.splice(0, history.length, ...rows.sort((a,b) => stamp(a.timestamp)-stamp(b.timestamp)));
+    } catch (e) {
+      if (signal.aborted) return;
+      if (e.code === 401 || e.code === 403) {
+        hours = Math.min(hours,24);
+        order.clear();
+        return start(false, e.code === 401 && next > 24);
+      }
+      notice = '未能切换时间范围，保留原数据。';
+    } finally {
+      if (!signal.aborted) {
+        loading = false;
+        draw(true);
+      }
+    }
+  }
   function disconnect() {
+    rangeRequest?.abort();
+    loading = false;
     generation++;
     controller?.abort();
     clearInterval(heartbeat);
@@ -300,6 +353,8 @@ const feed = (() => {
   function errorView(msg) {
     app.innerHTML =
       '<section class="gate"><h2>DragonBoll</h2><p></p><a href="#/">节点总览</a>　<a id="login">后台登录</a>　<button data-do="retry">重试</button></section>';
+    machines.sync(app);
+    syncLamps();
     app.querySelector('p').textContent = msg;
     app.querySelector('#login').href = base + '/admin#/admin';
   }
@@ -310,7 +365,7 @@ const feed = (() => {
         document.hidden ||
         !tip.hidden ||
         prefs.open ||
-        document.activeElement?.matches('input, select, .wave, .dots') ||
+        document.activeElement?.matches('input, select:not(#hours), .wave, .dots') ||
         document.getSelection()?.toString())
     )
       return;
@@ -384,6 +439,7 @@ const feed = (() => {
     paused = true;
     disconnect();
     info('已暂停');
+    if (active) render();
     document.querySelector('[data-do="pause"]').textContent = '▶ 继续';
   }
   async function syncList(epoch, signal) {
@@ -402,6 +458,7 @@ const feed = (() => {
       }
       raw.clear();
       for (const [id, s] of keep) raw.set(id, s);
+      rememberOrder(r.servers);
       sys = r.sysConfig || {};
       applyUpdates(r.latestReportUpdates);
       if (raw.size && (!ws || ws.readyState === 3)) connect(epoch);
@@ -417,11 +474,15 @@ const feed = (() => {
       }
     }
   }
-  async function start(clear = true) {
+  async function start(clear = true, rangeDenied = false) {
     disconnect();
     const epoch = generation;
     if (document.hidden) return;
-    if (clear) app.textContent = 'DragonBoll · 加载中…';
+    if (clear) {
+      app.textContent = 'DragonBoll · 加载中…';
+      machines.sync(app);
+      syncLamps();
+    }
     const signal = (controller = new AbortController()).signal;
     try {
       if (location.protocol === 'file:')
@@ -434,7 +495,13 @@ const feed = (() => {
       }
       const cfg = await request('config');
       if (signal.aborted) return;
+      if (flag(site.authorization) !== flag(cfg.authorization)) {
+        order.clear();
+        sys = {};
+      }
       site = cfg;
+      if (rangeDenied && flag(cfg.is_public)) site.authorization = false;
+      if (!flag(site.authorization) && hours > 24) hours = 24;
       if (!flag(cfg.is_public) && !flag(cfg.authorization))
         throw Error('此站点需要登录，完成登录后请返回并重试');
       if (flag(site.turnstile_enabled) && !flag(site.verified)) {
@@ -449,19 +516,35 @@ const feed = (() => {
       const url = location.hash.match(/^#\/server\/([A-Za-z0-9_.:-]+)$/);
       active = url?.[1] || '';
       if (location.hash.startsWith('#/server/') && !active) throw Error('节点地址无效');
-      const res = await request(active ? 'server?id=' + active : 'servers');
+      // Direct links need the same visible server order and visibility flags as the grid.
+      const [res, directory] = await Promise.all([
+        request(active ? 'server?id=' + active : 'servers'),
+        active && !order.has(active) ? request('servers') : null,
+      ]);
       if (signal.aborted) return;
+      if (directory || !active) {
+        const listing = directory || res;
+        rememberOrder(listing.servers);
+        sys = listing.sysConfig || {};
+      }
       let rows = [],
-        warning = '';
+        warning = rangeDenied ? '长周期数据需要重新登录，已恢复可用时段。' : '';
       if (active) {
         try {
           rows = await request('history/all?id=' + active + '&hours=' + hours);
           if (!Array.isArray(rows)) throw Error('历史数据格式错误');
         } catch (e) {
           if (signal.aborted) return;
-          if (e.code === 401 || e.code === 403) throw e;
-          rows = [];
-          warning = '历史数据暂不可用';
+          if (e.code === 401 && hours > 24 && flag(site.is_public)) {
+            site.authorization = false;
+            hours = 24;
+            rows = await request('history/all?id=' + active + '&hours=24');
+            warning = '长周期数据需要登录，已切换至 24 小时。';
+          } else {
+            if (e.code === 401 || e.code === 403) throw e;
+            rows = [];
+            warning = '历史数据暂不可用';
+          }
         }
       }
       if (signal.aborted) return;
@@ -518,8 +601,9 @@ const feed = (() => {
     if (e.persisted && !stopped && !paused) start();
   });
   return {
-    nodes,
-    routes,
+    nodes, routes, history, keys, stamp, valid, diskFields, io, gpus, changeHours,
+    get longRange() { return flag(site.authorization); },
+    get loading() { return loading; },
     start,
     points,
     allowed,

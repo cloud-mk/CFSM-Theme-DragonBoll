@@ -1,10 +1,20 @@
 # DragonBoll
 
- DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的主题，致敬鸟山明老师的漫画风格，精心设计面板信息的呈现方式。
+DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的主题，致敬鸟山明老师的漫画风格，精心设计面板信息的呈现方式。
 
-**[在线体验 ↗](https://cfsm-theme-dragonboll.pages.dev/)** · [快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
+**[在线体验 ↗](https://cfsm-theme-dragonboll.pages.dev/)** · [v1.2.0 发布说明](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/releases/tag/v1.2.0) · [快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
 
-[![浅色节点总览](docs/desktop-light.png)](https://cfsm-theme-dragonboll.pages.dev/)
+[![浅色节点总览](docs/cover.png)](https://cfsm-theme-dragonboll.pages.dev/)
+
+## 主机动画
+
+在「设置 → 主机动画」里选择喜欢的设备，偏好保存在当前浏览器。
+
+- **全部**　默认按节点原始顺序循环分配机架、CRT 一体机、塔式主机、便携式电脑和磁带计算机。搜索或排序时，插画跟着节点走。
+- **自选**　只勾选一款，所有节点都用这一款。勾选多款，就按上面的顺序交替显示。每台在线主机独立播放，离线时熄灯停转。开启系统的「减少动态效果」后，在线主机保留静态亮屏或亮灯。
+- **经典机架彩蛋**　取消所有勾选，就能找回 v1.1.2 的在线和离线机架，以及三种错峰闪灯效果。
+
+在[演示站](https://cfsm-theme-dragonboll.pages.dev/)点击卡片右上角的设备，可以模拟上下线。正式站点的状态由探针上报。
 
 ## 设计理念
 
@@ -18,7 +28,7 @@
 
 ## 节点总览预览
 
-截图已开启价格便利贴，使用模拟节点和示例汇率，点击图片可查看原始长图。
+截图使用模拟节点和示例汇率，已开启价格便利贴。手机图依次展示在线机架、CRT 一体机和磁带计算机。点击图片可查看原图。
 
 | 桌面浅色 | 桌面深色 |
 | --- | --- |
@@ -26,7 +36,19 @@
 
 | 手机竖屏浅色 | 手机竖屏深色 |
 | --- | --- |
-| <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-light.png"><img src="docs/mobile-light.png" width="96" alt="手机浅色，点击查看原图"></a> | <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-dark.png"><img src="docs/mobile-dark.png" width="96" alt="手机深色，点击查看原图"></a> |
+| <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-light.png"><img src="docs/mobile-light.png" width="160" alt="手机浅色，点击查看原图"></a> | <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-dark.png"><img src="docs/mobile-dark.png" width="160" alt="手机深色，点击查看原图"></a> |
+
+## 节点详情
+
+点击节点名或「详情」打开监控历史。桌面端的普通图表每行两张，窄屏下移到卡片下方，按可用宽度展开。
+
+- **资源历史**　查看 CPU、内存和负载等指标。页面下方的「主机信息」按实际数据展示处理器型号、架构、内核版本、探针版本和 GPU 等信息。
+- **网络与三网**　延迟和丢包率共用时间轴。移动鼠标、触摸或用左右方向键查看同一时刻的样本，点图例可切换线路。
+- **磁盘 I/O**　有有效数据时显示读写速度、IOPS、等待时间和繁忙度。
+
+可选 1、6、12、24 小时。登录后还可查看 2、4、7 天。长时间范围使用后端返回的采样点，实际覆盖时段和精度取决于站点保存的历史数据。
+
+[![七天三网延迟、丢包对比和主机信息](docs/detail.png)](docs/detail.png)
 
 ## 安装与更新
 
@@ -36,10 +58,10 @@
 2. 在主题商店找到 **DragonBoll**，点「加载版本」，选择对应提交。也可以打开自定义第三方 GitHub 主题输入框，粘贴下面的一整行地址。
 3. 先预览，检查节点、资产和线路，确认后保存。回到站点首页刷新。只想试用时，预览后退出即可。
 
-**推荐固定到 v1.1.2 的构建提交**，方便复现与回滚。
+**推荐固定到 v1.2.0 的构建提交**，方便复现与回滚。
 
 ```text
-https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/4abdffc4a960dad7633ade8e00cc79edc2093a19
+https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/ddd7bdd5fd414c896d8c5bbde48bde4861cf3dec
 ```
 
 希望地址始终指向构建分支时，可使用下面的链接。分支内容会变化，实际生效时间受缓存影响。
@@ -48,7 +70,7 @@ https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/4abdffc4a960dad7633ade8e0
 https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/dist
 ```
 
-固定版不会自动升级。更新时重新加载版本并保存新提交。出现问题时换回原地址，或选择内置主题。上一版 [v1.1.1 的固定地址](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/79361d8023d97666b38c0a5c7dfd70fd6a3ad7e9) 也可用于回滚。
+固定版不会自动升级。更新时重新加载版本并保存新提交。出现问题时换回原地址，或选择内置主题。上一版 [v1.1.2 的固定地址](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/4abdffc4a960dad7633ade8e00cc79edc2093a19) 也可用于回滚。
 
 ## 资产概览
 
