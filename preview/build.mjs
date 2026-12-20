@@ -104,20 +104,26 @@ article .sticker{cursor:pointer}
 for (const [name, code] of Object.entries(scripts)) write('assets/' + name + '.js', code);
 write('_headers', "/*\n  Content-Security-Policy: connect-src 'none'; object-src 'none'; base-uri 'none'\n");
 
-// The production server normally hosts /flags. Draw the four flags locally.
-for (const [code, shapes] of Object.entries({
+// The production server normally hosts /flags. Draw flags locally.
+const flagShapes = {
+  us: '<rect width="30" height="20" fill="#b22234"/>' +
+    Array.from({length:6},(_,i)=>`<rect y="${(2*i+1)*20/13}" width="30" height="1.54" fill="white"/>`).join('') +
+    '<rect width="12" height="10.77" fill="#3c3b6e"/>' +
+    Array.from({length:9},(_,i)=>Array.from({length:6-i%2},(_,j)=>
+      `<circle cx="${1+i%2+2*j}" cy="${1.07+i*1.08}" r=".4" fill="white"/>`).join('')).join(''),
   jp: '<rect width="30" height="20" fill="white"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
   de: '<path fill="#ffce00" d="M0 0h30v20H0z"/><path fill="#d00" d="M0 0h30v13.33H0z"/><path d="M0 0h30v6.67H0z"/>',
   fr: '<path fill="#002395" d="M0 0h10v20H0z"/><path fill="white" d="M10 0h10v20H10z"/><path fill="#ed2939" d="M20 0h10v20H20z"/>',
   nl: '<path fill="#21468b" d="M0 0h30v20H0z"/><path fill="white" d="M0 0h30v13.33H0z"/><path fill="#ae1c28" d="M0 0h30v6.67H0z"/>',
-})) write('flags/' + code + '.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">' + shapes + '</svg>');
+};
+for (const [code, shapes] of Object.entries(flagShapes)) write('flags/' + code + '.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">' + shapes + '</svg>');
 
 // Optional portable review copy. All art, font licenses and demo data stay local.
 if (process.argv[3]) {
   const built = name => readFileSync(resolve(out,name),'utf8');
   const data = (name,type) => 'data:'+type+';base64,'+readFileSync(resolve(out,name)).toString('base64');
   const fonts=built('assets/fonts.css').replace(/url\(\.\/([^)]+)\)/g,(_,f)=>'url('+data('assets/'+f,'font/woff2')+')');
-  const flags=Object.fromEntries(['jp','de','fr','nl'].map(code=>[code,data('flags/'+code+'.svg','image/svg+xml')]));
+  const flags=Object.fromEntries(Object.keys(flagShapes).map(code=>[code,data('flags/'+code+'.svg','image/svg+xml')]));
   const standalone=built('index.html')
     .replace(/<link rel="stylesheet"[^>]+><link rel="stylesheet"[^>]+>/,()=>'<style>'+fonts+built('assets/dragonboll.css')+'</style>')
     .replace(/\.\/assets\/(online|server)\.webp/g,(_,key)=>data('assets/'+key+'.webp','image/webp'))

@@ -1,35 +1,48 @@
 'use strict';
 const demo = (() => {
-  // City, region, group, tags, OS, price, currency, cycle, days left,
-  // traffic cap (GB), billed fraction, accounting rule, baseline RTT.
+  // Fictional monitoring examples. The two groups follow the same five device slots.
+  // Name, flag, group, tags, OS, price, currency, cycle, days, GB, usage, rule, RTT,
+  // cores, RAM (GiB), disk (GiB), processor, kernel, IPv6.
   const plans = [
-    ['东京 · 星野', 'jp', '亚太', 'NVMe,双线', 'Debian 12', 6, '$', 'month', 5, 1000, .92, 'sum', 38],
-    ['法兰克福 · 琥珀', 'de', '欧洲', '大盘,备份', 'Ubuntu 24.04', 169.99, '￥', 'year', 143, 4000, .36, 'ul', 162],
-    ['大阪 · 晴空', 'jp', '亚太', 'NVMe,计算', 'Rocky 9', 128, '¥', 'quarter', 62, 2000, .65, 'max', 52],
-    ['巴黎 · 月光', 'fr', '欧洲', '中转,双线', 'Alpine 3.21', 19, '€', 'half_year', 109, 800, .48, 'dl', 180],
-    ['阿姆斯特丹 · 风车', 'nl', '欧洲', '中转,NVMe', 'Debian 13', null, '$', 'year', 231, 1500, .23, 'sum', 154],
-    ['横滨 · 海风', 'jp', '实验室', '测试', 'Ubuntu 22.04', 0, '¥', 'month', 18, 500, .12, 'sum', 46],
+    ['DMIT.LAX.Pro', 'us', '北美', '洛杉矶,CN2 GIA', 'Debian 12', 11.9, '$', 'month', 5, 1000, .92, 'sum', 139,
+      1, 2, 20, 'AMD EPYC 7B13', '6.1.0-32-amd64', true],
+    ['Bwh-DC6', 'us', '北美', '洛杉矶,DC6 GIA', 'Ubuntu 24.04', 169.99, '$', 'year', 143, 1000, .36, 'sum', 147,
+      2, 1, 20, 'Intel Xeon Gold 6140', '6.8.0-60-generic', false],
+    ['大阪 · 晴空', 'jp', '亚太', 'NVMe,计算', 'Rocky 9', 128, '¥', 'quarter', 62, 2000, .65, 'max', 52,
+      8, 16, 120, 'AMD EPYC 7543', '5.14.0-503.el9.x86_64', true],
+    ['Oracle-Sanjose', 'us', '北美', '圣何塞,ARM', 'Ubuntu 22.04', 0, '$', 'month', null, 10000, .48, 'ul', 155,
+      4, 24, 200, 'Ampere Altra Q80-30', '6.8.0-1021-oracle', true],
+    ['阿姆斯特丹 · 风车', 'nl', '欧洲', '中转,NVMe', 'Debian 13', null, '$', 'year', 231, 1500, .23, 'sum', 184,
+      4, 4, 80, 'Intel Xeon Platinum 8370C', '6.12.38+deb13-amd64', true],
+
+    ['横滨 · 海风', 'jp', '亚太', '测试,双线', 'Ubuntu 22.04', 48, '¥', 'quarter', 18, 500, .12, 'sum', 46,
+      1, 1, 20, 'AMD EPYC 7B13', '5.15.0-130-generic', true],
+    ['RackNerd-BF', 'us', '北美', '洛杉矶,黑五', 'Debian 12', 18.66, '$', 'year', 288, 6000, .36, 'sum', 168,
+      2, 2.5, 45, 'Intel Xeon E5-2680 v4', '6.1.0-32-amd64', false],
+    ['神户 · 远山', 'jp', '亚太', '备份,大盘', 'Ubuntu 24.04', 68, '¥', 'month', 22, 2000, .65, 'dl', 58,
+      2, 4, 512, 'Intel Xeon Gold 6230', '6.8.0-60-generic', true],
+    ['Hetzner-CX23', 'de', '欧洲', '纽伦堡,NVMe', 'Debian 12', 3.49, '€', 'month', 9, 20000, .18, 'ul', 178,
+      2, 4, 40, 'Intel Xeon (Skylake)', '6.1.0-32-amd64', true],
+    ['里昂 · 晨光', 'fr', '欧洲', '中转,双线', 'Debian 13', 19, '€', 'half_year', 109, 800, .48, 'dl', 180,
+      2, 2, 30, 'AMD EPYC 7543', '6.12.38+deb13-amd64', true],
   ];
-  const extra=['柏林 · 松林','神户 · 远山','里昂 · 晨光','鹿特丹 · 航线','京都 · 雨音','慕尼黑 · 云杉','札幌 · 初雪','尼斯 · 海湾','海牙 · 灯塔'];
-  extra.forEach((name,j)=>plans.push([name,...plans[(j+1)%5].slice(1)]));
   const day = 86400000, MB = 1048576, start = Date.now();
   const servers = plans.map(([name, region, server_group, tags, os, price, currency,
-    billing_cycle, days, traffic_limit, fraction, traffic_calc_type, rtt], i) => {
+    billing_cycle, days, traffic_limit, fraction, traffic_calc_type, rtt,
+    cpu_cores, ram, disk, cpu_info, kernel_version, ip_v6], i) => {
     const date = new Date(start);
     date.setDate(date.getDate() + days);
     const total = traffic_limit * fraction;
     return {
       id: String(i + 1), name, region, server_group, tags, os, price, currency, billing_cycle,
-      expire_date: Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-      ip_v4: true, ip_v6: i !== 3, boot_time: start - (13 + 11 * i) * day,
-      cpu_cores: [2, 4, 8, 2, 4, 1][i%6], ram_total: [2, 8, 16, 2, 4, 1][i%6] * 1024,
-      disk_total: [40, 512, 120, 30, 80, 20][i%6] * 1024, swap_total: 1024,
+      expire_date: days == null ? null : Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+      ip_v4: true, ip_v6, boot_time: start - (13 + 11 * i) * day,
+      cpu_cores, ram_total: ram * 1024, disk_total: disk * 1024, swap_total: 1024,
       traffic_limit, traffic_calc_type, reset_day: 1 + i * 3 % 28, rtt, ping_bd: false,
       tx: total * (traffic_calc_type === 'ul' ? 1 : .4) * 1024 * MB,
       rx: total * (traffic_calc_type === 'sum' ? .6 : 1) * 1024 * MB,
-      offline: i >= 10, last: start,
-      cpu_info: ['AMD EPYC 7B13','Intel Xeon Platinum 8370C','Ampere Altra Q80-30'][i%3],
-      arch: i%3===2?'aarch64':'x86_64', kernel_version:['6.1.0-32-amd64','6.8.0-60-generic','5.14.0-503.el9.aarch64'][i%3],
+      offline: i >= 5, last: start,
+      cpu_info, kernel_version, arch: cpu_info.startsWith('Ampere') ? 'aarch64' : 'x86_64',
       agent_version:'1.1.5',
     };
   });
@@ -41,7 +54,7 @@ const demo = (() => {
 
     const cpu = Math.min(99, (s.id === '3' ? 83 : 15 + (s.id%8) * 4) + 12 * wave(9) + 6 * wave(2));
     const data = {
-      ...(s.id==='2'?{gpu_info:[{name:'NVIDIA T4',info:Math.round(36+wave(11)*14)}]}:{}),
+      ...(s.id==='3'?{gpu_info:[{name:'NVIDIA T4',info:Math.round(36+wave(11)*14)}]}:{}),
       ...(s.id==='6'?{}:{disk:{
         read_bps: Math.round(MB*(8+6*wave(12)+1.7*wave(3))),write_bps:Math.round(MB*(3+2*wave(8))),
         read_iops: Math.round(320+108*wave(15)),write_iops:Math.round(98+67*wave(6)),
