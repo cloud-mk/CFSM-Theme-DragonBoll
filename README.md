@@ -2,7 +2,7 @@
 
 DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的主题，致敬鸟山明老师的漫画风格，精心设计面板信息的呈现方式。
 
-**[在线体验 ↗](https://cfsm-theme-dragonboll.pages.dev/)** · [v1.2.0 发布说明](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/releases/tag/v1.2.0) · [快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
+**[在线预览 ↗](https://cfsm-theme-dragonboll.pages.dev/)** · [v1.2.0 发布说明](https://github.com/cloud-mk/CFSM-Theme-DragonBoll/releases/tag/v1.2.0) · [快速安装](#安装与更新) · [界面预览](#节点总览预览) · [费用显示](#资产概览)
 
 [![浅色节点总览](docs/cover.png)](https://cfsm-theme-dragonboll.pages.dev/)
 
@@ -10,9 +10,9 @@ DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monit
 
 在「设置 → 主机动画」里选择喜欢的设备，偏好保存在当前浏览器。
 
-- **全部**　默认按节点原始顺序循环分配机架、CRT 一体机、塔式主机、便携式电脑和磁带计算机。搜索或排序时，插画跟着节点走。
-- **自选**　只勾选一款，所有节点都用这一款。勾选多款，就按上面的顺序交替显示。每台在线主机独立播放，离线时熄灯停转。开启系统的「减少动态效果」后，在线主机保留静态亮屏或亮灯。
-- **经典机架彩蛋**　取消所有勾选，就能找回 v1.1.2 的在线和离线机架，以及三种错峰闪灯效果。
+- **全部**　默认按主机添加顺序分配机架、麦金塔电脑、塔式主机、便携机和磁带计算机。
+- **自选**　支持主机图示勾选。每台在线主机独立播放，离线时熄灯停转。开启系统的「减少动态效果」后，在线主机保留静态亮屏或亮灯。
+- **彩蛋**　取消所有勾选，展示隐藏机架图示。
 
 在[演示站](https://cfsm-theme-dragonboll.pages.dev/)点击卡片右上角的设备，可以模拟上下线。正式站点的状态由探针上报。
 
@@ -28,7 +28,7 @@ DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monit
 
 ## 节点总览预览
 
-演示站默认展示 10 个节点，五款设备各有一台在线、一台离线。截图已开启价格便利贴，配置、价格、汇率及监控读数均为示例。手机图依次展示在线机架、CRT 一体机和磁带计算机。点击图片可查看原图。
+演示站默认展示 10 台，五款设备各有一台在线、一台离线。截图已开启价格便利贴，配置、价格、汇率及监控读数均为示例。点击图片可查看原图。
 
 | 桌面浅色 | 桌面深色 |
 | --- | --- |
@@ -38,9 +38,9 @@ DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monit
 | --- | --- |
 | <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-light.png"><img src="docs/mobile-light.png" width="160" alt="手机浅色，点击查看原图"></a> | <a href="https://raw.githubusercontent.com/cloud-mk/CFSM-Theme-DragonBoll/main/docs/mobile-dark.png"><img src="docs/mobile-dark.png" width="160" alt="手机深色，点击查看原图"></a> |
 
-## 节点详情
+## 主机详情
 
-点击节点名或「详情」打开监控历史。桌面端的普通图表每行两张，窄屏下移到卡片下方，按可用宽度展开。
+点击主机名或「详情」打开监控历史。按可用宽度展开。
 
 - **资源历史**　查看 CPU、内存和负载等指标。页面下方的「主机信息」按实际数据展示处理器型号、架构、内核版本、探针版本和 GPU 等信息。
 - **网络与三网**　延迟和丢包率共用时间轴。移动鼠标、触摸或用左右方向键查看同一时刻的样本，点图例可切换线路。
@@ -54,7 +54,7 @@ DragonBoll 是 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monit
 
 已有 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 站点即可使用。无需安装 Node.js，也不用更换探针。
 
-1. 登录 CFSM 管理后台，先记下正在使用的主题地址，方便恢复。
+1. 登录 CFSM 管理后台。
 2. 在主题商店找到 **DragonBoll**，点「加载版本」，选择对应提交。也可以打开自定义第三方 GitHub 主题输入框，粘贴下面的一整行地址。
 3. 先预览，检查节点、资产和线路，确认后保存。回到站点首页刷新。只想试用时，预览后退出即可。
 
@@ -81,13 +81,13 @@ https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/dist
 | 指标 | 读法 |
 | --- | --- |
 | 剩余价值 | 按续费价格乘以剩余时间占一个周期的比例，不封顶。已过期为零，未填到期或超过 100 年按一个周期计。月、季、半年按 30、90、180 天，年付按每年 365 天 |
-| 月均费用 | 把各节点周期价除以对应月数再相加。例如年付 ¥180 折合每月 ¥15 |
+| 月均费用 | 把各主机周期价除以对应月数再相加。例如年付 ¥180 折合每月 ¥15 |
 | 年化费用 | 月均乘 12，表示按当前配置续费一年的预算。过期但仍配置价格的节点也计入预算 |
 
 参考 [LuminaPlus 的费用换算](https://github.com/volcano-1025/CFSM-Theme-LuminaPlus/blob/e336b6076f061e808c82c3a0eee23a08a4517983/src/utils/cost.ts)。存在外币费用时，浏览器从 [Frankfurter](https://api.frankfurter.dev/v2/rates?base=USD) 获取美元基准汇率表，缓存一小时。外币金额除以该币种报价，再乘人民币报价。请求不携带节点或价格数据。汇率仅供估算，不含收购溢价、手续费和历史支付记录。
 
 - **金额为空或偏低**　检查后台是否公开价格和到期日。价格隐藏时整栏隐藏，到期隐藏时只显示费用预算。免费节点计零，未填价格、缺少汇率的节点会标注数量并排除。汇率请求失败时优先使用标明的旧缓存。
-- **关于BGP线路**　这是 CFSM 第四个探测目标的默认名称，对应 `ping_bd` 和 `loss_bd`，与服务器的路由协议运行状态无关。后台可改名，关闭的线路会隐藏。没有样本时显示「暂无数据」。
+- **BGP线路**　CFSM 第四个探测目标的默认名称，对应 `ping_bd` 和 `loss_bd`，与服务器的路由协议运行状态无关。后台可改名，关闭的线路会隐藏。没有样本时显示「暂无数据」。
 - **字体**　漫画字标使用随主题提供的 Permanent Marker 字体，授权见页面底部「素材授权」。
 - **切换明暗**　打开「设置」选择浅色、深色或自动。偏好只保存在当前浏览器。
 
