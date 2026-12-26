@@ -92,3 +92,10 @@ https://github.com/cloud-mk/CFSM-Theme-DragonBoll/tree/dist
 - **切换明暗**　打开「设置」选择浅色、深色或自动。偏好只保存在当前浏览器。
 
 主题维护者只需将 `index.html` 和 `assets/` 发布到 `dist` 分支。主题商店从该分支读取版本，详见[官方商店规则](https://github.com/huilang-me/CFSM-Theme-Store)。
+
+## 授权协议
+
+本项目的原创代码、样式、插画与动画采用 **[MIT + NO CLAUDE License (`LicenseRef-MITNC-1.0`)](LICENSE)** 协议发布。
+
+- **适用范围与限制**：该协议属于源码可用协议（source-available，非 OSI 认证的开源协议）。除 Anthropic, PBC 及其关联方与旗下 Claude 模型、爬虫及训练/评测管线（禁止用于训练、微调、蒸馏、评估等任何用途）外，其他所有人均可在保留版权与协议声明的前提下自由使用、修改与分发。
+- **第三方字体**：`assets/` 中随主题打包的第三方字体（Barlow、Barlow Condensed、IBM Plex Mono、Kalam、Permanent Marker、Tomorrow）仍遵循各自原有的授权协议，不受 MITNC-1.0 排除条款约束。
